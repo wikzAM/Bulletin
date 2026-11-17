@@ -23,3 +23,4 @@
 03:45 | cursor | 6 prep: adapters for codex/warroom-api docs/API.md (not ticked until API.md is on main) | cursor/web-shell@44a2f15 | verify green (259 tests), web build green
 03:40 | claude | cli --runner managed | main@53c7e6d | verify green (178)
 03:48 | claude | FIRST LIVE CLOUD MISSION mmwkg896v: 2/2 green on Managed Agents, $0.0485, 21s | node --test on integration: verified by me
+04:53 | cursor | 6 real API switch, end-to-end against apps/api with a seeded log | cursor/web-shell@71f85ab | verify green (301 tests), web build green
