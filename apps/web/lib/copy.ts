@@ -46,6 +46,7 @@ export const copy = {
   missionPage: {
     back: "All projects",
     tasks: "Tasks",
+    tasksEmpty: "No tasks yet. They show up here once the plan is ready.",
     activity: "Activity",
     activityEmpty: "Nothing has happened yet.",
     stage: "Approval",

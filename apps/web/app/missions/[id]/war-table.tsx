@@ -208,6 +208,7 @@ export function WarTableView({ state, treasury, badge }: { state: WarTableState;
         <h2>
           {t.tasks} <span className="badge">{badge}</span>
         </h2>
+        {waves.length === 0 && <p className="muted">{t.tasksEmpty}</p>}
         <div className="waves">
           {waves.map(([wave, cards]) => (
             <div className="wave" key={wave}>
