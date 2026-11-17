@@ -1,4 +1,5 @@
 import type { BulletinEvent, EventType, Lane, UnitStatus } from "@bulletin/core";
+import { formatCents } from "./format";
 import { isLane } from "./guards";
 import type { PlannedUnit } from "./types";
 
@@ -30,6 +31,8 @@ export interface WarTableState {
   units: Record<string, UnitCard>;
   feed: FeedItem[];
   finished: boolean;
+  /** Set by budget.paused; cleared when any attempt starts again. */
+  paused: boolean;
 }
 
 export const FEED_LIMIT = 200;
@@ -57,6 +60,7 @@ export function initialState(units: PlannedUnit[]): WarTableState {
     units: Object.fromEntries(units.map((u) => [u.id, card(u)])),
     feed: [],
     finished: false,
+    paused: false,
   };
 }
 
@@ -118,6 +122,7 @@ export function applyEvent(state: WarTableState, event: BulletinEvent): WarTable
     units,
     feed,
     finished: state.finished || event.type === "mission.finished",
+    paused: event.type === "budget.paused" ? true : event.type === "attempt.started" ? false : state.paused,
   };
 }
 
@@ -154,7 +159,7 @@ const UNIT_TEXT: Record<string, Describer> = {
   "unit.held": () => "waiting for approval",
   "unit.failed": (p) => (str(p.reason) ? `failed (${str(p.reason)})` : "failed"),
   "unit.blocked": () => "blocked by an earlier task",
-  "ledger.charged": (p) => `spent ${Number((num(p.cost_cents) ?? 0).toFixed(2))}¢`,
+  "ledger.charged": (p) => `spent ${formatCents(num(p.cost_cents) ?? 0)}`,
 };
 
 function capitalize(text: string): string {

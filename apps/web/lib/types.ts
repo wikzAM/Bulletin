@@ -24,6 +24,11 @@ export interface PlannedUnit {
   needs: string[];
 }
 
+/** GET /missions/:id/treasury. Spend is taken from ledger.charged events, so only the budget is needed here. */
+export interface TreasuryInfo {
+  budget_cents: number;
+}
+
 export interface MissionDetail extends MissionSummary {
   repo: string;
   units: PlannedUnit[];

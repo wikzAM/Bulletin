@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getMission } from "../../../lib/api";
+import { getMission, getTreasury } from "../../../lib/api";
 import { copy } from "../../../lib/copy";
 import { WarTable } from "./war-table";
 
@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
 
 export default async function MissionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const mission = await getMission(decodeURIComponent(id));
+  const missionId = decodeURIComponent(id);
+  const [mission, treasury] = await Promise.all([getMission(missionId), getTreasury(missionId)]);
   const t = copy.missionPage;
 
   if (!mission) {
@@ -28,7 +29,7 @@ export default async function MissionPage({ params }: { params: Promise<{ id: st
       <p className="muted">
         {mission.repo} · <span className="badge">{copy.missionStatus[mission.status]}</span>
       </p>
-      <WarTable missionId={mission.id} units={mission.units} />
+      <WarTable missionId={mission.id} units={mission.units} treasury={treasury} />
     </main>
   );
 }

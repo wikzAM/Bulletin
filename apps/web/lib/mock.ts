@@ -1,5 +1,5 @@
 import type { BulletinEvent, EventType } from "@bulletin/core";
-import type { MissionDetail, MissionSummary } from "./types";
+import type { MissionDetail, MissionSummary, TreasuryInfo } from "./types";
 
 const TODO_ID = "m-todo";
 const NOTES_ID = "m-notes";
@@ -42,6 +42,12 @@ export function mockSummaries(): MissionSummary[] {
     units_done,
   }));
 }
+
+/** The todo budget is small on purpose so the mock run crosses the 80% warning. */
+export const mockTreasury: Record<string, TreasuryInfo> = {
+  [TODO_ID]: { budget_cents: 16 },
+  [NOTES_ID]: { budget_cents: 500 },
+};
 
 type Step = [type: EventType, unitId: string | null, payload?: Record<string, unknown>];
 

@@ -31,6 +31,21 @@ export const copy = {
     batch: (n: number) => `Batch ${n}`,
     unplanned: "Not in the plan",
   },
+  treasury: {
+    title: "Spending",
+    spentOf: (spent: string, budget: string) => `${spent} of ${budget}`,
+    spentNoBudget: (spent: string) => `${spent} spent, no budget set`,
+    remaining: (left: string) => `${left} left`,
+    levels: {
+      ok: { label: "Within budget", icon: "✓" },
+      warning: { label: "Over 80% of budget", icon: "⚠" },
+      over: { label: "Over budget", icon: "✕" },
+      unknown: { label: "No budget", icon: "–" },
+    },
+    paused: "Paused until someone approves more budget.",
+    perTask: "By task",
+    none: "Nothing spent yet.",
+  },
   missionStatus: {
     interview: "Gathering requirements",
     planning: "Planning",

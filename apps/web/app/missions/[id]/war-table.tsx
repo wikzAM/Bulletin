@@ -4,10 +4,60 @@ import { useEffect, useMemo, useReducer, useState } from "react";
 import type { BulletinEvent } from "@bulletin/core";
 import { subscribeEvents, type ConnectionState } from "../../../lib/api";
 import { copy, LANE_LABELS, STATUS_LABELS } from "../../../lib/copy";
-import type { PlannedUnit } from "../../../lib/types";
+import { formatCents, formatPercent } from "../../../lib/format";
+import { summarizeTreasury, type TreasurySummary } from "../../../lib/treasury";
+import type { PlannedUnit, TreasuryInfo } from "../../../lib/types";
 import { applyEvent, describeEvent, initialState, type UnitCard } from "../../../lib/war-table";
 
 const t = copy.missionPage;
+const tt = copy.treasury;
+
+function TreasuryPanel({ summary }: { summary: TreasurySummary }) {
+  const level = tt.levels[summary.level];
+  const pct = summary.ratio === null ? 0 : Math.min(100, Math.round(summary.ratio * 100));
+  return (
+    <section className={`treasury level-${summary.level}`} aria-labelledby="treasury-title">
+      <h2 id="treasury-title">{tt.title}</h2>
+      <p className="treasury-total">
+        {summary.budget_cents === null
+          ? tt.spentNoBudget(formatCents(summary.spent_cents))
+          : tt.spentOf(formatCents(summary.spent_cents), formatCents(summary.budget_cents))}
+      </p>
+      {summary.budget_cents !== null && summary.ratio !== null && (
+        <div
+          className="meter"
+          role="meter"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={pct}
+          aria-valuetext={formatPercent(summary.ratio)}
+          aria-label={tt.title}
+        >
+          <div className="meter-fill" style={{ width: `${pct}%` }} />
+        </div>
+      )}
+      <p className="status">
+        <span aria-hidden="true">{level.icon}</span> {level.label}
+        {summary.ratio !== null && ` · ${formatPercent(summary.ratio)}`}
+        {summary.remaining_cents !== null && ` · ${tt.remaining(formatCents(summary.remaining_cents))}`}
+      </p>
+      {summary.paused && <p role="alert">{tt.paused}</p>}
+      <h3>{tt.perTask}</h3>
+      {summary.units.length === 0 ? (
+        <p className="muted">{tt.none}</p>
+      ) : (
+        <ul className="spend-list">
+          {summary.units.map((u) => (
+            <li key={u.id}>
+              <span>{u.title}</span>
+              <span>{formatCents(u.spent_cents)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 function TaskCard({ unit }: { unit: UnitCard }) {
   const status = STATUS_LABELS[unit.status];
@@ -23,7 +73,7 @@ function TaskCard({ unit }: { unit: UnitCard }) {
         <dt>{t.attempts}</dt>
         <dd>{unit.attempts}</dd>
         <dt>{t.spent}</dt>
-        <dd>{Number(unit.spent_cents.toFixed(2))}¢</dd>
+        <dd>{formatCents(unit.spent_cents)}</dd>
         {unit.last_reason && (
           <>
             <dt>{t.lastReason}</dt>
@@ -35,7 +85,15 @@ function TaskCard({ unit }: { unit: UnitCard }) {
   );
 }
 
-export function WarTable({ missionId, units }: { missionId: string; units: PlannedUnit[] }) {
+export function WarTable({
+  missionId,
+  units,
+  treasury,
+}: {
+  missionId: string;
+  units: PlannedUnit[];
+  treasury: TreasuryInfo | null;
+}) {
   const [state, dispatch] = useReducer(applyEvent, units, initialState);
   const [connection, setConnection] = useState<ConnectionState>("connecting");
 
@@ -78,7 +136,8 @@ export function WarTable({ missionId, units }: { missionId: string; units: Plann
           ))}
         </div>
       </section>
-      <section>
+      <section className="side">
+        <TreasuryPanel summary={summarizeTreasury(state, treasury)} />
         <h2>{t.activity}</h2>
         {state.feed.length === 0 ? (
           <p className="muted">{t.activityEmpty}</p>

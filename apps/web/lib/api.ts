@@ -1,7 +1,7 @@
 import type { BulletinEvent } from "@bulletin/core";
 import { parseEvent } from "./guards";
-import { mockEvents, mockMissions, mockSummaries } from "./mock";
-import type { MissionDetail, MissionSummary } from "./types";
+import { mockEvents, mockMissions, mockSummaries, mockTreasury } from "./mock";
+import type { MissionDetail, MissionSummary, TreasuryInfo } from "./types";
 
 /**
  * The only module that talks to the API. With NEXT_PUBLIC_API_URL unset, it serves
@@ -29,6 +29,11 @@ export async function listMissions(): Promise<MissionSummary[]> {
 export async function getMission(id: string): Promise<MissionDetail | null> {
   if (usingMock) return mockMissions.find((m) => m.id === id) ?? null;
   return getJson<MissionDetail>(`/missions/${encodeURIComponent(id)}`);
+}
+
+export async function getTreasury(id: string): Promise<TreasuryInfo | null> {
+  if (usingMock) return mockTreasury[id] ?? null;
+  return getJson<TreasuryInfo>(`/missions/${encodeURIComponent(id)}/treasury`);
 }
 
 export type ConnectionState = "connecting" | "live" | "reconnecting";

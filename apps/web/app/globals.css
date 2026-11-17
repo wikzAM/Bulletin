@@ -182,6 +182,75 @@ table.missions td {
   margin-right: 0.5rem;
 }
 
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.treasury {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--green);
+  border-radius: 6px;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.treasury h2 {
+  margin: 0 0 0.25rem;
+}
+
+.treasury h3 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.treasury-total {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.treasury.level-warning { border-left-color: var(--held); }
+.treasury.level-over { border-left-color: var(--failed); }
+.treasury.level-unknown { border-left-color: var(--pending); }
+
+.meter {
+  height: 0.6rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  background: var(--green);
+}
+
+.level-warning .meter-fill { background: var(--held); }
+.level-over .meter-fill { background: var(--failed); }
+
+.treasury [role="alert"] {
+  color: var(--failed);
+  font-weight: 600;
+}
+
+.spend-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+}
+
+.spend-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.15rem 0;
+}
+
 .badge {
   display: inline-block;
   padding: 0.1rem 0.5rem;
