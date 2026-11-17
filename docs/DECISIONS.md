@@ -123,3 +123,9 @@ Needed for the Managed Agents runner adapter (apps/api/src/managed-client.ts). I
   both lists newest first (last line in the file first). The test builds its input with those functions,
   imported by relative path because apps/web does not depend on @bulletin/graph (no lockfile change).
 - Hand-written bullets are kept; a learned rule reads "Plan so this does not happen again: <reason>".
+## web: plan dependency graph (2026-11-17)
+
+- Hand-drawn SVG from a pure layout function (lib/graph-layout.ts): one column per batch, plan order inside a
+  column, fixed node sizes, so nodes cannot overlap. No graph library, so no new dependency.
+- The drawing sits in a closed <details> above the task board, with the same facts as sentences
+  ("X waits for Y") for screen readers and narrow screens.
