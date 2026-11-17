@@ -208,6 +208,42 @@ describe("lib/api.ts against the real API", () => {
     }
   });
 
+  it("approves a plan, and reports the cost guard and repeat approvals", async () => {
+    const approvals = new MemoryEventLog();
+    const unit = { id: "seed", title: "Seed", task: "t", files: ["src/seed.ts"], tier: "station", estimate: { input_tokens: 1_000_000, output_tokens: 0 } };
+    for (const [id, budget] of [["ready", 5000], ["tight", 500]] as const) {
+      await approvals.emit({ mission_id: id, type: "mission.created", payload: { repo: "/repos/demo", base: "main", budget_cents: budget } });
+      await approvals.emit({ mission_id: id, type: "plan.proposed", payload: { plan: { briefing_version: 1, units: [unit] } } });
+    }
+    const started: string[] = [];
+    const server = buildServer(approvals, {
+      pricing: {
+        prices: { currency: "USD", unit: "per_million_tokens", as_of: "test", models: { priced: { input: 10, output: 20, cache_write: 0, cache_read: 0 } } },
+        tiers: { station: "priced" },
+      },
+      startMission: async ({ missionId }) => {
+        started.push(missionId);
+      },
+    });
+    const address = await server.listen({ port: 0, host: "127.0.0.1" });
+    try {
+      vi.stubEnv("NEXT_PUBLIC_API_URL", address);
+      vi.resetModules();
+      const approveApi = await import("../lib/api");
+
+      expect(await approveApi.approveMission("ready")).toEqual({ ok: true });
+      expect(started).toEqual(["ready"]);
+      expect(await approveApi.approveMission("ready")).toEqual({ ok: false, reason: "already" });
+
+      const tight = await approveApi.approveMission("tight");
+      expect(tight).toMatchObject({ ok: false, reason: "over_budget", budget_cents: 500 });
+      if (!tight.ok && tight.reason === "over_budget") expect(tight.shortfall_cents).toBe(tight.estimated_cents - 500);
+      expect(await approveApi.approveMission("nope")).toEqual({ ok: false, reason: "not_found" });
+    } finally {
+      await server.close();
+    }
+  });
+
   it("streams the mission's events, then live ones, into the reducer", async () => {
     const replay = log.events.filter((e) => e.mission_id === M);
     const seen: BulletinEvent[] = [];

@@ -347,6 +347,23 @@ button:disabled {
   padding: 0.5rem 0.75rem;
 }
 
+.approve {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 40rem;
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+}
+
+.approve h2,
+.approve p {
+  margin: 0;
+}
+
 .notice.info {
   background: var(--card);
   border-color: var(--accent);

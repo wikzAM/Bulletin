@@ -71,6 +71,23 @@ export const copy = {
     batch: (n: number) => `Batch ${n}`,
     unplanned: "Not in the plan",
   },
+  approve: {
+    title: "Ready to start",
+    intro: "Check the tasks below. Approving starts the work and spending.",
+    button: "Approve plan and start",
+    approving: "Approving…",
+    ok: "Plan approved. Work is starting.",
+    already: "This plan was already approved.",
+    overBudget: (estimate: string, budget: string, spent: string | null, shortfall: string) =>
+      spent
+        ? `This plan is estimated to cost at least ${estimate}. With ${spent} already spent, that is ${shortfall} more than the ${budget} budget. Raise the budget or make the plan smaller, then approve again.`
+        : `This plan is estimated to cost at least ${estimate}, which is ${shortfall} more than the ${budget} budget. Raise the budget or make the plan smaller, then approve again.`,
+    noPlan: "There is no complete plan to approve yet.",
+    unpriced: "The cost of this plan could not be estimated, so it was not started.",
+    notConfigured: "The server is not set up to run plans yet, so nothing was started.",
+    notFound: "This project no longer exists.",
+    failed: "The plan could not be approved. Try again.",
+  },
   treasury: {
     title: "Spending",
     spentOf: (spent: string, budget: string) => `${spent} of ${budget}`,

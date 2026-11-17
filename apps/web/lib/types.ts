@@ -52,6 +52,13 @@ export type CreateMissionResponse =
   | { ok: true; mission_id: string; plan: Plan; attempts: number }
   | { ok: false; mission_id: string | null; errors: string[]; attempts: number };
 
+export type ApproveRefusal = "already" | "no_plan" | "unpriced" | "not_configured" | "not_found";
+
+export type ApproveResult =
+  | { ok: true }
+  | { ok: false; reason: "over_budget"; budget_cents: number; estimated_cents: number; spent_cents: number; shortfall_cents: number }
+  | { ok: false; reason: ApproveRefusal };
+
 export interface MissionDetail extends MissionSummary {
   repo: string;
   units: PlannedUnit[];

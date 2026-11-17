@@ -1,10 +1,11 @@
 import type { BulletinEvent, EventType } from "@bulletin/core";
 import type { BriefingReply } from "./api-adapters";
 import { briefingFromGoal, briefingGoal } from "./interview";
-import type { CreateMissionResponse, MissionDetail, MissionSummary, Question, TreasuryInfo } from "./types";
+import type { ApproveResult, CreateMissionResponse, MissionDetail, MissionSummary, Question, TreasuryInfo } from "./types";
 
 const TODO_ID = "m-todo";
 const NOTES_ID = "m-notes";
+const SEARCH_ID = "m-search";
 
 export const mockMissions: MissionDetail[] = [
   {
@@ -32,7 +33,38 @@ export const mockMissions: MissionDetail[] = [
     units_done: 1,
     units: [{ id: "u1", title: "Preview pane", lane: "open", wave: 1, needs: [] }],
   },
+  {
+    id: SEARCH_ID,
+    goal: "Search across all notes",
+    status: "planning",
+    created_at: "2026-11-17T08:10:00.000Z",
+    repo: "examples/notes",
+    units_total: 3,
+    units_done: 0,
+    units: [
+      { id: "u1", title: "Search index", lane: "gated", wave: 1, needs: [] },
+      { id: "u2", title: "Search box", lane: "open", wave: 2, needs: ["u1"] },
+      { id: "u3", title: "Highlight matches", lane: "open", wave: 2, needs: ["u1"] },
+    ],
+  },
 ];
+
+/** Rough per-task estimate for the mock cost guard. */
+const MOCK_TASK_ESTIMATE_CENTS = 15;
+
+/** Mirrors POST /missions/:id/approve: refuses when the estimate is over budget, otherwise starts. */
+export function mockApproveMission(id: string): ApproveResult {
+  const mission = mockMissions.find((m) => m.id === id);
+  if (!mission) return { ok: false, reason: "not_found" };
+  if (mission.status !== "planning") return { ok: false, reason: "already" };
+  const budget = mockTreasury[id]?.budget_cents ?? null;
+  const estimate = mission.units.length * MOCK_TASK_ESTIMATE_CENTS;
+  if (budget !== null && estimate > budget) {
+    return { ok: false, reason: "over_budget", budget_cents: budget, estimated_cents: estimate, spent_cents: 0, shortfall_cents: estimate - budget };
+  }
+  mission.status = "running";
+  return { ok: true };
+}
 
 export function mockSummaries(): MissionSummary[] {
   return mockMissions.map(({ id, goal, status, created_at, units_total, units_done }) => ({
@@ -171,6 +203,8 @@ export function mockCreateMission(goal: string, repo: string): CreateMissionResp
 export const mockTreasury: Record<string, TreasuryInfo> = {
   [TODO_ID]: { budget_cents: 16 },
   [NOTES_ID]: { budget_cents: 500 },
+  /** Below the mock estimate, so approving shows the cost guard. */
+  [SEARCH_ID]: { budget_cents: 30 },
 };
 
 type Step = [type: EventType, unitId: string | null, payload?: Record<string, unknown>];
@@ -226,6 +260,10 @@ export const mockEvents: Record<string, BulletinEvent[]> = {
     ["attempt.ended", "u1", { attempt: 2, result: "green" }],
     ["unit.held", "u1", { lane: "gated", attempt: 2, branch: "bulletin/m-todo/u1-a2" }],
     ["decision.opened", "u1", { kind: "gated_retry", branch: "bulletin/m-todo/u1-a2" }],
+  ]),
+  [SEARCH_ID]: build(SEARCH_ID, [
+    ["mission.created", null, { repo: "examples/notes", base: "main", budget_cents: 30 }],
+    ["plan.proposed", null, { units: 3, waves: 2 }],
   ]),
   [NOTES_ID]: build(NOTES_ID, [
     ["mission.created", null, { repo: "examples/notes", base: "main" }],

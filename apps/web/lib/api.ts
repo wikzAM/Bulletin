@@ -1,5 +1,6 @@
 import type { BulletinEvent } from "@bulletin/core";
 import {
+  toApproveResult,
   toBriefingReply,
   toCreateMissionResponse,
   type BriefingReply,
@@ -10,8 +11,8 @@ import {
   toTreasuryInfo,
 } from "./api-adapters";
 import { EVENT_TYPE_LIST, parseEventData } from "./guards";
-import { mockAnswerBriefing, mockCreateMission, mockEvents, mockStartBriefing, mockMissions, mockQuestions, mockSummaries, mockTreasury } from "./mock";
-import type { CreateMissionResponse, MissionDetail, MissionSummary, Question, TreasuryInfo } from "./types";
+import { mockAnswerBriefing, mockApproveMission, mockCreateMission, mockEvents, mockStartBriefing, mockMissions, mockQuestions, mockSummaries, mockTreasury } from "./mock";
+import type { ApproveResult, CreateMissionResponse, MissionDetail, MissionSummary, Question, TreasuryInfo } from "./types";
 
 /**
  * The only module that talks to the API (routes in docs/API.md). With NEXT_PUBLIC_API_URL unset,
@@ -101,6 +102,13 @@ export async function createMission(goal: string, repo: string, briefingId: stri
   if (usingMock) return mockCreateMission(goal, repo);
   const res = await postJson("/missions", briefingId ? { goal, repo, briefing_id: briefingId } : { goal, repo });
   return toCreateMissionResponse(res.status, res.body);
+}
+
+/** Approve the proposed plan and start the work. Refusals (budget, already approved) come back as a reason, not a throw. */
+export async function approveMission(missionId: string): Promise<ApproveResult> {
+  if (usingMock) return mockApproveMission(missionId);
+  const res = await postJson(`/missions/${encodeURIComponent(missionId)}/approve`, {});
+  return toApproveResult(res.status, res.body);
 }
 
 export type ConnectionState = "connecting" | "live" | "reconnecting";

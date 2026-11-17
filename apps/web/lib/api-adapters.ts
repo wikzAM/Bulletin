@@ -1,6 +1,6 @@
 import { isLane, isRecord, parsePlan } from "./guards";
 import type { InterviewQuestion } from "./interview";
-import type { CreateMissionResponse, MissionDetail, MissionStatus, MissionSummary, PlannedUnit, Question, TreasuryInfo } from "./types";
+import type { ApproveRefusal, ApproveResult, CreateMissionResponse, MissionDetail, MissionStatus, MissionSummary, PlannedUnit, Question, TreasuryInfo } from "./types";
 
 /*
  * Turn API bodies (docs/API.md on codex/warroom-api) into the shapes the pages use. Everything here
@@ -144,6 +144,34 @@ export function toBriefingReply(body: unknown): BriefingReply | null {
   if (questions.length > 0 && body.status !== "complete") return { kind: "questions", briefingId, questions };
   if (markdown) return { kind: "briefing", briefingId, markdown };
   return null;
+}
+
+const APPROVE_REFUSALS: Record<string, ApproveRefusal> = {
+  "Mission already approved": "already",
+  "Mission has no plan to approve": "no_plan",
+  "Plan cannot be priced": "unpriced",
+  "Mission runner not configured": "not_configured",
+  "Mission pricing not configured": "not_configured",
+  "Mission not found": "not_found",
+};
+
+/** 202 is ok; the documented refusals become a reason; anything else throws. */
+export function toApproveResult(status: number, body: unknown): ApproveResult {
+  if (status >= 200 && status < 300) return { ok: true };
+  const error = isRecord(body) ? str(body.error) : null;
+  if (isRecord(body) && error === "Plan exceeds mission budget") {
+    return {
+      ok: false,
+      reason: "over_budget",
+      budget_cents: num(body.budget_cents) ?? 0,
+      estimated_cents: num(body.estimated_cents) ?? 0,
+      spent_cents: num(body.spent_cents) ?? 0,
+      shortfall_cents: num(body.shortfall_cents) ?? 0,
+    };
+  }
+  const reason = error ? APPROVE_REFUSALS[error] : undefined;
+  if (reason) return { ok: false, reason };
+  throw new Error(error ?? `POST approve failed: ${status}`);
 }
 
 /** 201 carries a plan; 422/503 with an errors list are planning failures; anything else throws. */
