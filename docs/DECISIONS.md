@@ -129,3 +129,12 @@ Needed for the Managed Agents runner adapter (apps/api/src/managed-client.ts). I
   column, fixed node sizes, so nodes cannot overlap. No graph library, so no new dependency.
 - The drawing sits in a closed <details> above the task board, with the same facts as sentences
   ("X waits for Y") for screen readers and narrow screens.
+## web: stopped and interrupted projects (2026-11-17)
+
+- The reducer reads how mission.finished ended things: payload.stopped, payload.interrupted, payload.status
+  "failed", otherwise done. After an early end, a running card reads "Stopped before it finished" and a
+  waiting one "Not started", so nothing looks busy on a project that has ended.
+- The project list accepts "stopped" and "interrupted" statuses, and finished + stopped/interrupted flags,
+  for when Codex task 20 lands. "failed" now reads "Failed" instead of "Stopped".
+- Stop is now shown (POST /missions/:id/stop is documented), behind a confirm step. This supersedes
+  "Stop hidden" above.
