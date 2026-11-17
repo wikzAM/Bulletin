@@ -113,4 +113,4 @@
 - options: (a) add the three fields to the question objects; (b) keep them only in events and let the web rebuild them from the stream
 - recommendation: (a). The board is a plain list, not a stream view.
 - working default: the web reads them when present (also `answerer_result` for the verdict, case-insensitive); without them an open question shows "Needs an answer" and an answered one "Answered by a person". Mock data shows both states.
-- status: open
+- status: resolved (07:35). `docs/API.md` now returns `source`, `briefing_ref` and `auto_answer_tried: true`; the web reads `auto_answer_tried` as the SILENT handover. A contradiction outcome would need its own value if the Answerer ever reports one.
