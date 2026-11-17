@@ -132,7 +132,9 @@ export function toBriefingReply(body: unknown): BriefingReply | null {
   const briefingId = str(body.briefing_id) ?? str(body.id);
   if (!briefingId) return null;
   const markdown = str(body.briefing) ?? str(body.markdown) ?? str(body.text);
-  const raw = Array.isArray(body.questions) ? body.questions : [];
+  const single = str(body.question);
+  const number = num(body.question_number);
+  const raw = Array.isArray(body.questions) ? body.questions : single ? [{ id: number === null ? null : String(number), text: single }] : [];
   const questions = raw.flatMap((q, i): InterviewQuestion[] => {
     if (typeof q === "string") return q ? [{ id: `q${i + 1}`, text: q }] : [];
     if (!isRecord(q)) return [];

@@ -91,6 +91,12 @@ const seed: Omit<NewEvent, "mission_id">[] = [
   { type: "unit.merged", unit_id: "store", payload: { attempt: 2 } },
 ];
 
+const BRIEFING = [
+  "# Briefing: Due dates", "## Goal", "Add due dates to todo items.", "## Users", "People with long lists.",
+  "## Features", "1. Due dates - Acceptance: a todo shows its due date.",
+  "## Constraints", "Local only.", "## Out of scope", "Reminders.", "## Decisions log",
+].join("\n");
+
 let app: ReturnType<typeof buildServer>;
 let log: MemoryEventLog;
 let api: typeof ApiModule;
@@ -102,6 +108,10 @@ beforeAll(async () => {
   app = buildServer(log, {
     modelCall: async (_system, user) =>
       JSON.stringify(user.includes("broken") ? { briefing_version: 1, units: [{ ...plan.units[1], needs: [{ unit: "store", reads: "" }] }] } : plan),
+    interviewerCall: async (_system, user) => {
+      const answers = (JSON.parse(user) as { answers: unknown[] }).answers;
+      return JSON.stringify(answers.length < 2 ? { question: `Question ${answers.length + 1}?` } : { markdown: BRIEFING });
+    },
   });
   const address = await app.listen({ port: 0, host: "127.0.0.1" });
   vi.stubEnv("NEXT_PUBLIC_API_URL", address);
@@ -166,6 +176,37 @@ describe("lib/api.ts against the real API", () => {
 
     await expect(api.createMission("Add due dates", "Z:/no/such/repo")).rejects.toThrow("Repository unavailable");
   }, 30_000);
+
+  it("runs the interview one question at a time, then plans from the stored Briefing", async () => {
+    const start = await api.startBriefing("Add due dates");
+    expect(start).toMatchObject({ kind: "questions", questions: [{ id: "1", text: "Question 1?" }] });
+    if (start.kind !== "questions") return;
+
+    const second = await api.answerBriefing(start.briefingId, "1", "People with long lists");
+    expect(second).toMatchObject({ kind: "questions", questions: [{ id: "2", text: "Question 2?" }] });
+    await expect(api.answerBriefing(start.briefingId, "1", "again")).rejects.toThrow("409");
+
+    const done = await api.answerBriefing(start.briefingId, "2", null);
+    expect(done).toEqual({ kind: "briefing", briefingId: start.briefingId, markdown: BRIEFING });
+
+    const planned = await api.createMission("Add due dates", process.cwd(), start.briefingId);
+    expect(planned.ok).toBe(true);
+    const versioned = log.events.find((e) => e.type === "briefing.versioned" && e.payload.briefing_id === start.briefingId);
+    expect(versioned?.payload.markdown).toBe(BRIEFING);
+  }, 30_000);
+
+  it("reports no interviewer when the API has no model for it", async () => {
+    const bare = buildServer(new MemoryEventLog());
+    const address = await bare.listen({ port: 0, host: "127.0.0.1" });
+    try {
+      vi.stubEnv("NEXT_PUBLIC_API_URL", address);
+      vi.resetModules();
+      const bareApi = await import("../lib/api");
+      expect(await bareApi.startBriefing("Add due dates")).toEqual({ kind: "unavailable" });
+    } finally {
+      await bare.close();
+    }
+  });
 
   it("streams the mission's events, then live ones, into the reducer", async () => {
     const replay = log.events.filter((e) => e.mission_id === M);

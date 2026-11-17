@@ -77,27 +77,29 @@ export async function answerQuestion(id: string, answer: string): Promise<Questi
 /** "unavailable" when the API has no Briefing routes yet; the page then starts from the goal alone. */
 export type BriefingStep = BriefingReply | { kind: "unavailable" };
 
-export async function startBriefing(goal: string, repo: string): Promise<BriefingStep> {
+/** 404/405 (no such route) and 503 (no Interviewer model configured) both mean "start from the goal". */
+export async function startBriefing(goal: string): Promise<BriefingStep> {
   if (usingMock) return mockStartBriefing(goal);
-  const res = await postJson("/briefings", { goal, repo });
-  if (res.status === 404 || res.status === 405) return { kind: "unavailable" };
+  const res = await postJson("/briefings", { goal });
+  if (res.status === 404 || res.status === 405 || res.status === 503) return { kind: "unavailable" };
   const reply = res.status < 300 ? toBriefingReply(res.body) : null;
   if (!reply) throw new Error(`POST /briefings failed: ${res.status}`);
   return reply;
 }
 
-export async function answerBriefing(briefingId: string, answers: { question_id: string; answer: string | null }[]): Promise<BriefingReply> {
-  if (usingMock) return mockAnswerBriefing(briefingId, answers);
-  const res = await postJson(`/briefings/${encodeURIComponent(briefingId)}/answers`, { answers });
+/** One answer per call, in order; `answer: null` skips the question. */
+export async function answerBriefing(briefingId: string, questionId: string, answer: string | null): Promise<BriefingReply> {
+  if (usingMock) return mockAnswerBriefing(briefingId, questionId, answer);
+  const res = await postJson(`/briefings/${encodeURIComponent(briefingId)}/answers`, { question_number: Number(questionId), answer });
   const reply = res.status < 300 ? toBriefingReply(res.body) : null;
   if (!reply) throw new Error(`POST /briefings/${briefingId}/answers failed: ${res.status}`);
   return reply;
 }
 
 /** Ask the General for a plan. Planning failures come back as { ok: false, errors }, not as a throw. */
-export async function createMission(goal: string, repo: string): Promise<CreateMissionResponse> {
+export async function createMission(goal: string, repo: string, briefingId: string | null = null): Promise<CreateMissionResponse> {
   if (usingMock) return mockCreateMission(goal, repo);
-  const res = await postJson("/missions", { goal, repo });
+  const res = await postJson("/missions", briefingId ? { goal, repo, briefing_id: briefingId } : { goal, repo });
   return toCreateMissionResponse(res.status, res.body);
 }
 

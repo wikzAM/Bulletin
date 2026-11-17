@@ -100,36 +100,45 @@ export const mockQuestions: Question[] = [
   },
 ];
 
+/** Asked one at a time, like the API; the section each answer fills in the Briefing template. */
 const MOCK_INTERVIEW = [
-  { id: "users", text: "Who will use this, and what do they need from it?" },
-  { id: "features", text: "Which features matter most, and how would you check that each one works?" },
-  { id: "constraints", text: "Any limits to respect: stack, hosting, deadline or budget?" },
-  { id: "out", text: "Is there anything it should not do?" },
+  { text: "Who will use this, and what do they need from it?", section: "## Users" },
+  { text: "Which features matter most, and how would you check that each one works?", section: "## Features" },
+  { text: "Any limits to respect: stack, hosting, deadline or budget?", section: "## Constraints" },
+  { text: "Is there anything it should not do?", section: "## Out of scope" },
 ];
 
-const mockGoals = new Map<string, string>();
+const mockInterviews = new Map<string, { goal: string; answers: (string | null)[] }>();
 
-export function mockStartBriefing(goal: string): BriefingReply {
-  const briefingId = `b-${mockGoals.size + 1}`;
-  mockGoals.set(briefingId, goal);
-  return { kind: "questions", briefingId, questions: MOCK_INTERVIEW };
+function mockQuestion(briefingId: string, n: number): BriefingReply {
+  const q = MOCK_INTERVIEW[n - 1];
+  return q ? { kind: "questions", briefingId, questions: [{ id: String(n), text: q.text }] } : { kind: "questions", briefingId, questions: [] };
 }
 
-/** The spec's Briefing template filled from the goal and the answers; skipped questions leave a section empty. */
-export function mockBriefingMarkdown(goal: string, answers: { question_id: string; answer: string | null }[]): string {
-  const byId = new Map(answers.map((a) => [a.question_id, a.answer]));
+export function mockStartBriefing(goal: string): BriefingReply {
+  const briefingId = `b-${mockInterviews.size + 1}`;
+  mockInterviews.set(briefingId, { goal, answers: [] });
+  return mockQuestion(briefingId, 1);
+}
+
+/** The spec's Briefing template filled from the goal and the answers in order; skipped questions leave a section empty. */
+export function mockBriefingMarkdown(goal: string, answers: (string | null)[]): string {
+  const bySection = new Map(MOCK_INTERVIEW.map((q, i) => [q.section, answers[i] ?? null]));
   const lines = briefingFromGoal(goal).trimEnd().split("\n");
-  const fill: Record<string, string> = { "## Users": "users", "## Features": "features", "## Constraints": "constraints", "## Out of scope": "out" };
   return `${lines.flatMap((line) => {
-    const answer = fill[line] ? byId.get(fill[line]) : null;
+    const answer = bySection.get(line);
     return answer ? [line, answer] : [line];
   }).join("\n")}\n`;
 }
 
-export function mockAnswerBriefing(briefingId: string, answers: { question_id: string; answer: string | null }[]): BriefingReply {
-  return { kind: "briefing", briefingId, markdown: mockBriefingMarkdown(mockGoals.get(briefingId) ?? "", answers) };
+export function mockAnswerBriefing(briefingId: string, questionId: string, answer: string | null): BriefingReply {
+  const interview = mockInterviews.get(briefingId) ?? { goal: "", answers: [] };
+  if (Number(questionId) === interview.answers.length + 1) interview.answers.push(answer);
+  mockInterviews.set(briefingId, interview);
+  const next = interview.answers.length + 1;
+  if (next <= MOCK_INTERVIEW.length) return mockQuestion(briefingId, next);
+  return { kind: "briefing", briefingId, markdown: mockBriefingMarkdown(interview.goal, interview.answers) };
 }
-
 /** A canned General reply. A goal containing "broken" returns validator errors instead of a plan. */
 export function mockCreateMission(goal: string, repo: string): CreateMissionResponse {
   if (/broken/i.test(goal)) {

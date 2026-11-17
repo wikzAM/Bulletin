@@ -117,6 +117,20 @@ describe("questions", () => {
 });
 
 describe("toBriefingReply", () => {
+  it("reads the documented one-question-at-a-time interview", () => {
+    const base = { id: "b1", goal: "Seed demo data", version: null, markdown: null };
+    expect(toBriefingReply({ ...base, status: "interview", question: "Who uses it?", question_number: 2 })).toEqual({
+      kind: "questions",
+      briefingId: "b1",
+      questions: [{ id: "2", text: "Who uses it?" }],
+    });
+    expect(toBriefingReply({ ...base, status: "complete", question: null, question_number: null, version: 1, markdown: "# Briefing: x\n## Goal\ny" })).toEqual({
+      kind: "briefing",
+      briefingId: "b1",
+      markdown: "# Briefing: x\n## Goal\ny",
+    });
+  });
+
   it("reads interviewer questions in several shapes", () => {
     expect(toBriefingReply({ id: "b1", questions: [{ id: "a", text: "Who?" }, { id: "b", question: "What?" }, "Why?"] })).toEqual({
       kind: "questions",
