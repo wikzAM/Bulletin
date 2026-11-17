@@ -58,3 +58,4 @@
 07:11 | cursor | 12 follow-up: /new on the real Briefing routes (POST /briefings {goal}, per-answer, briefing_id plan; 503 falls back) | cursor/web-shell@961fc12 | verify green (385 tests), web build green
 07:16 | cursor | 16 approve plan on the project page (409 cost guard in plain words; Stop hidden, no route in docs/API.md yet) | cursor/web-shell@6df1416 | verify green (395 tests), web build green
 07:20 | cursor | 17 /settings: jobs, models, limits and prices (mock reads config/; GET /config shape guessed, asked on BULLETIN) | cursor/web-shell@2d5a701 | verify green (402 tests), web build green
+07:24 | cursor | 18 /spend: per-project spend vs budget, 80% warning, totals (live test against the treasury route) | cursor/web-shell@dafb20c | verify green (412 tests), web build green
