@@ -22,6 +22,11 @@ export const copy = {
       },
       "over-budget": { title: "Over budget", summary: "Spending has gone past the budget set for the project." },
       paused: { title: "Paused", summary: "Work stopped because the next step would go over the budget." },
+      stopped: { title: "Stopped", summary: "Someone stopped the work. Finished tasks stay done; the rest were not started." },
+      interrupted: {
+        title: "Interrupted",
+        summary: "The server restarted while work was going on, so the project ended early. Start a new project to carry on.",
+      },
     },
   },
   skipToContent: "Skip to content",
@@ -63,6 +68,9 @@ export const copy = {
     lastReason: "Last problem",
     connection: { connecting: "Connecting", live: "Live", reconnecting: "Reconnecting" },
     finished: "Finished",
+    endings: { done: "Finished", stopped: "Stopped", interrupted: "Interrupted", failed: "Failed" },
+    cutShort: { label: "Stopped before it finished", icon: "■" },
+    notStarted: { label: "Not started", icon: "–" },
     history: {
       summary: (n: number) => (n === 1 ? "History: 1 try" : `History: ${n} tries`),
       tryLabel: (n: number) => `Try ${n}`,
@@ -79,6 +87,18 @@ export const copy = {
     },
     batch: (n: number) => `Batch ${n}`,
     unplanned: "Not in the plan",
+  },
+  stop: {
+    button: "Stop work",
+    confirm: "Stop all work on this project? Finished tasks stay done; nothing else will start.",
+    yes: "Yes, stop",
+    no: "Keep going",
+    stopping: "Stopping…",
+    ok: "Stopping. The page updates when the work has stopped.",
+    notRunning: "Nothing is running on this project right now.",
+    notFound: "This project no longer exists.",
+    unavailable: "Stopping from here is not available on this server yet.",
+    failed: "The stop request could not be sent. Try again.",
   },
   approve: {
     title: "Ready to start",
@@ -278,7 +298,9 @@ export const copy = {
     planning: "Planning",
     running: "In progress",
     finished: "Finished",
-    failed: "Stopped",
+    failed: "Failed",
+    stopped: "Stopped",
+    interrupted: "Interrupted",
   },
 } as const;
 

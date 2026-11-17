@@ -783,3 +783,15 @@ ul.lesson-list li:first-child {
   margin: 0.5rem 0 0;
   padding-left: 1.2rem;
 }
+
+.stop {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 40rem;
+  margin-bottom: 1.5rem;
+}
+
+.stop p {
+  margin: 0;
+}

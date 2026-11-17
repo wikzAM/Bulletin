@@ -59,10 +59,21 @@ export interface WarTableState {
   units: Record<string, UnitCard>;
   feed: FeedItem[];
   finished: boolean;
+  /** How mission.finished ended the project; null until it arrives. */
+  ending: Ending | null;
   /** Set by plan.approved. */
   approved: boolean;
   /** Set by budget.paused; cleared when any attempt starts again. */
   paused: boolean;
+}
+
+export type Ending = "done" | "stopped" | "interrupted" | "failed";
+
+export function endingOf(payload: Record<string, unknown>): Ending {
+  if (payload.stopped === true) return "stopped";
+  if (payload.interrupted === true) return "interrupted";
+  if (payload.status === "failed") return "failed";
+  return "done";
 }
 
 export const FEED_LIMIT = 200;
@@ -146,6 +157,7 @@ export function initialState(units: PlannedUnit[]): WarTableState {
     units: Object.fromEntries(units.map((u) => [u.id, card(u)])),
     feed: [],
     finished: false,
+    ending: null,
     approved: false,
     paused: false,
   };
@@ -237,6 +249,7 @@ export function applyEvent(state: WarTableState, event: BulletinEvent): WarTable
     units,
     feed,
     finished: state.finished || event.type === "mission.finished",
+    ending: event.type === "mission.finished" ? endingOf(event.payload) : state.ending,
     approved: state.approved || event.type === "plan.approved",
     paused: event.type === "budget.paused" ? true : event.type === "attempt.started" ? false : state.paused,
   };
@@ -263,6 +276,13 @@ export function reduceEvents(units: PlannedUnit[], events: BulletinEvent[]): War
 
 type Describer = (p: Record<string, unknown>) => string;
 
+const FINISHED_TEXT: Record<Ending, string> = {
+  done: "Project finished",
+  stopped: "Project stopped by a person",
+  interrupted: "Project interrupted: the server restarted before it finished",
+  failed: "Project failed",
+};
+
 const MISSION_TEXT: Record<string, Describer> = {
   "mission.created": () => "Project created",
   "briefing.versioned": (p) => (num(p.version) ? `Requirements updated to version ${num(p.version)}` : "Requirements updated"),
@@ -270,7 +290,7 @@ const MISSION_TEXT: Record<string, Describer> = {
   "plan.approved": () => "Plan approved",
   "wave.started": (p) => (num(p.wave) ? `Batch ${num(p.wave)} started` : "Next batch started"),
   "budget.paused": () => "Paused: the budget would be exceeded",
-  "mission.finished": () => "Project finished",
+  "mission.finished": (p) => FINISHED_TEXT[endingOf(p)],
 };
 
 const UNIT_TEXT: Record<string, Describer> = {

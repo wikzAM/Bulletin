@@ -10,14 +10,15 @@ import {
   toQuestions,
   toResolveResult,
   toRulesInfo,
+  toStopResult,
   toSettings,
   toSpendInfo,
   toTreasuryInfo,
 } from "./api-adapters";
 import { EVENT_TYPE_LIST, parseEventData } from "./guards";
-import { mockAnswerBriefing, mockApproveMission, mockCreateMission, mockEvents, mockStartBriefing, mockMissions, mockQuestions, mockResolveDecision, mockRules, mockSettings, mockSpend, mockSummaries, mockTreasury } from "./mock";
+import { mockAnswerBriefing, mockApproveMission, mockCreateMission, mockEvents, mockStartBriefing, mockMissions, mockQuestions, mockResolveDecision, mockRules, mockSettings, mockSpend, mockStopMission, mockSummaries, mockTreasury } from "./mock";
 import type { ProjectSpend } from "./spend";
-import type { ApproveResult, CreateMissionResponse, MissionDetail, MissionSummary, Question, ResolveResult, SettingsInfo, TreasuryInfo } from "./types";
+import type { ApproveResult, CreateMissionResponse, MissionDetail, MissionSummary, Question, ResolveResult, SettingsInfo, StopResult, TreasuryInfo } from "./types";
 
 /**
  * The only module that talks to the API (routes in docs/API.md). With NEXT_PUBLIC_API_URL unset,
@@ -141,6 +142,13 @@ export async function createMission(goal: string, repo: string, briefingId: stri
   if (usingMock) return mockCreateMission(goal, repo);
   const res = await postJson("/missions", briefingId ? { goal, repo, briefing_id: briefingId } : { goal, repo });
   return toCreateMissionResponse(res.status, res.body);
+}
+
+/** Ask the runner to stop. The stream's mission.finished with payload.stopped confirms it. */
+export async function stopMission(missionId: string): Promise<StopResult> {
+  if (usingMock) return mockStopMission(missionId);
+  const { status, body } = await postJson(`/missions/${encodeURIComponent(missionId)}/stop`, {});
+  return toStopResult(status, body);
 }
 
 /** Record a person's OK or rejection for a held task. The engine does not act on it yet (docs/API.md). */

@@ -3,7 +3,7 @@ import models from "../../../config/models.json";
 import prices from "../../../config/prices.json";
 import type { BriefingReply } from "./api-adapters";
 import { briefingFromGoal, briefingGoal } from "./interview";
-import type { ApproveResult, CreateMissionResponse, MissionDetail, MissionSummary, Question, ResolveResult, TreasuryInfo } from "./types";
+import type { ApproveResult, CreateMissionResponse, MissionDetail, MissionSummary, Question, ResolveResult, StopResult, TreasuryInfo } from "./types";
 
 const TODO_ID = "m-todo";
 const NOTES_ID = "m-notes";
@@ -326,4 +326,14 @@ const mockRuleFiles: Record<string, { rules: string; lessons: string }> = {
 
 export function mockRules(id: string): { rules: string; lessons: string } | null {
   return mockRuleFiles[id] ?? null;
+}
+const stoppedMock = new Set<string>();
+
+/** Mock mode answers like POST /missions/:id/stop; the replayed stream does not change. */
+export function mockStopMission(id: string): StopResult {
+  const mission = mockMissions.find((m) => m.id === id);
+  if (!mission) return { ok: false, reason: "not_found" };
+  if (mission.status !== "running" || stoppedMock.has(id)) return { ok: false, reason: "not_running" };
+  stoppedMock.add(id);
+  return { ok: true };
 }

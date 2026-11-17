@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useReducer, useState } from "react";
 import type { BulletinEvent } from "@bulletin/core";
-import { approveMission, resolveDecision, subscribeEvents, type ConnectionState } from "../../../lib/api";
+import { approveMission, resolveDecision, stopMission, subscribeEvents, type ConnectionState } from "../../../lib/api";
 import { approveMessage, canApprove, type ApproveMessage } from "../../../lib/approve";
-import { copy, LANE_LABELS, STATUS_LABELS } from "../../../lib/copy";
+import { copy, LANE_LABELS } from "../../../lib/copy";
 import { heldForYou, resolveMessage } from "../../../lib/decisions";
+import { canStop, cardStatus, stopMessage } from "../../../lib/ending";
 import { formatCents, formatPercent } from "../../../lib/format";
 import { summarizeTreasury, type TreasurySummary } from "../../../lib/treasury";
 import type { MissionStatus, PlannedUnit, TreasuryInfo } from "../../../lib/types";
@@ -17,6 +18,7 @@ import {
   unitTitles,
   type AttemptRecord,
   type DecisionChoice,
+  type Ending,
   type UnitCard,
   type WarTableState,
 } from "../../../lib/war-table";
@@ -102,8 +104,8 @@ function History({ history }: { history: AttemptRecord[] }) {
   );
 }
 
-function TaskCard({ unit }: { unit: UnitCard }) {
-  const status = STATUS_LABELS[unit.status];
+function TaskCard({ unit, ending }: { unit: UnitCard; ending: Ending | null }) {
+  const status = cardStatus(unit, ending);
   return (
     <article className={`card status-${unit.status}${unit.started ? "" : " dim"}`} aria-label={unit.title}>
       <h4>{unit.title}</h4>
@@ -152,7 +154,8 @@ export function WarTable({
     <>
       {canApprove(status, state) && <ApprovePanel missionId={missionId} />}
       <HeldPanel missionId={missionId} state={state} />
-      <WarTableView state={state} treasury={treasury} badge={state.finished ? t.finished : t.connection[connection]} />
+      {canStop(status, state) && <StopPanel missionId={missionId} />}
+      <WarTableView state={state} treasury={treasury} badge={state.ending ? t.endings[state.ending] : t.connection[connection]} />
     </>
   );
 }
@@ -200,6 +203,58 @@ function ApprovePanel({ missionId }: { missionId: string }) {
   );
 }
 
+function StopPanel({ missionId }: { missionId: string }) {
+  const ts = copy.stop;
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+
+  const stop = async () => {
+    setBusy(true);
+    try {
+      const result = await stopMission(missionId);
+      setMessage(stopMessage(result));
+      if (result.ok || result.reason === "not_running") setAsking(false);
+    } catch {
+      setMessage({ tone: "error", text: ts.failed });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="stop" aria-busy={busy}>
+      {!asking && message?.tone !== "ok" && (
+        <button type="button" className="secondary" onClick={() => setAsking(true)}>
+          {ts.button}
+        </button>
+      )}
+      {asking && (
+        <div role="group" aria-label={ts.button}>
+          <p>{ts.confirm}</p>
+          <div className="actions">
+            <button type="button" onClick={() => void stop()} disabled={busy}>
+              {busy ? ts.stopping : ts.yes}
+            </button>
+            <button type="button" className="secondary" onClick={() => setAsking(false)} disabled={busy}>
+              {ts.no}
+            </button>
+          </div>
+        </div>
+      )}
+      {message &&
+        (message.tone === "ok" ? (
+          <p className="notice" role="status">
+            {message.text}
+          </p>
+        ) : (
+          <p className="form-error" role="alert">
+            {message.text}
+          </p>
+        ))}
+    </div>
+  );
+}
 function HeldPanel({ missionId, state }: { missionId: string; state: WarTableState }) {
   const th = copy.held;
   const [local, setLocal] = useState<Record<string, DecisionChoice>>({});
@@ -280,7 +335,7 @@ export function WarTableView({ state, treasury, badge }: { state: WarTableState;
               <h3>{wave === 0 ? t.unplanned : t.batch(wave)}</h3>
               <div className="cards">
                 {cards.map((unit) => (
-                  <TaskCard key={unit.id} unit={unit} />
+                  <TaskCard key={unit.id} unit={unit} ending={state.ending} />
                 ))}
               </div>
             </div>

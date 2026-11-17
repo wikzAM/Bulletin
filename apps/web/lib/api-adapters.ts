@@ -1,13 +1,21 @@
 import { isLane, isRecord, parsePlan } from "./guards";
 import type { InterviewQuestion } from "./interview";
-import type { ApproveRefusal, ApproveResult, CreateMissionResponse, MissionDetail, MissionStatus, MissionSummary, PlannedUnit, Question, ResolveResult, SettingsInfo, TreasuryInfo } from "./types";
+import type { ApproveRefusal, ApproveResult, CreateMissionResponse, MissionDetail, MissionStatus, MissionSummary, PlannedUnit, Question, ResolveResult, SettingsInfo, StopResult, TreasuryInfo } from "./types";
 
 /*
  * Turn API bodies (docs/API.md on codex/warroom-api) into the shapes the pages use. Everything here
  * tolerates missing fields, so a field the API adds later (goal, titles) is picked up without changes.
  */
 
-const MISSION_STATUSES: Record<MissionStatus, true> = { interview: true, planning: true, running: true, finished: true, failed: true };
+const MISSION_STATUSES: Record<MissionStatus, true> = {
+  interview: true,
+  planning: true,
+  running: true,
+  finished: true,
+  failed: true,
+  stopped: true,
+  interrupted: true,
+};
 
 function str(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
@@ -27,7 +35,8 @@ function toSummary(m: unknown): MissionSummary | null {
   if (!isRecord(m)) return null;
   const id = str(m.id);
   if (!id) return null;
-  const status = typeof m.status === "string" && Object.hasOwn(MISSION_STATUSES, m.status) ? (m.status as MissionStatus) : "interview";
+  const listed = typeof m.status === "string" && Object.hasOwn(MISSION_STATUSES, m.status) ? (m.status as MissionStatus) : "interview";
+  const status: MissionStatus = listed === "finished" && m.stopped === true ? "stopped" : listed === "finished" && m.interrupted === true ? "interrupted" : listed;
   return {
     id,
     goal: str(m.goal) ?? str(m.repo) ?? id,
@@ -246,4 +255,13 @@ export function toRulesInfo(body: unknown): { rules: string; lessons: string } |
   const hasField = "rules" in body || "lessons" in body || "rules_md" in body || "lessons_md" in body;
   if (!hasField) return null;
   return { rules: rules ?? "", lessons: lessons ?? "" };
+}
+/** POST /missions/:id/stop: 202 while stopping, 409 when nothing is running. */
+export function toStopResult(status: number, body: unknown): StopResult {
+  if (status >= 200 && status < 300) return { ok: true };
+  const error = isRecord(body) ? str(body.error) : null;
+  if (status === 405 || (status === 404 && error === "Route not found")) return { ok: false, reason: "unavailable" };
+  if (status === 404) return { ok: false, reason: "not_found" };
+  if (status === 409) return { ok: false, reason: "not_running" };
+  throw new Error(`Stop failed: ${status}${error ? ` ${error}` : ""}`);
 }
