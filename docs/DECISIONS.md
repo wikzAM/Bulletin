@@ -63,3 +63,6 @@ One line for the decision, one for why. Newest last.
   The spec says a reload rebuilds the map from the log; the reducer drops ids it has seen so reconnects with `?after=` cannot double count.
 - **Mock mode is the default: `NEXT_PUBLIC_API_URL` unset serves `lib/mock.ts`.**
   The API routes are not merged yet, and `API_URL` in `.env.example` is not visible to browser code.
+
+## 2026-11-17: add @anthropic-ai/sdk to apps/api
+Needed for the Managed Agents runner adapter (apps/api/src/managed-client.ts). It is the official SDK; the runner itself stays dependency-free behind the ManagedClient interface, and tests use a fake.
