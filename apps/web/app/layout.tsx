@@ -20,6 +20,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <nav aria-label={copy.nav.label} className="shell-nav">
             <Link href="/">{copy.nav.projects}</Link>
             <Link href="/questions">{copy.nav.questions}</Link>
+            <Link href="/new">{copy.nav.newProject}</Link>
           </nav>
         </header>
         {children}

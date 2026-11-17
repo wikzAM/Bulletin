@@ -1,4 +1,4 @@
-import type { Lane } from "@bulletin/core";
+import type { Lane, Plan } from "@bulletin/core";
 
 /**
  * Response shapes the web app expects from the API (GET /missions, GET /missions/:id).
@@ -43,6 +43,11 @@ export interface Question {
   created_at: string;
   answered_at: string | null;
 }
+
+/** POST /missions with { goal, repo }: the General's result, shaped like its GeneralResult. */
+export type CreateMissionResponse =
+  | { ok: true; mission_id: string; plan: Plan; attempts: number }
+  | { ok: false; mission_id: string | null; errors: string[]; attempts: number };
 
 export interface MissionDetail extends MissionSummary {
   repo: string;

@@ -1,5 +1,5 @@
 import type { BulletinEvent, EventType } from "@bulletin/core";
-import type { MissionDetail, MissionSummary, Question, TreasuryInfo } from "./types";
+import type { CreateMissionResponse, MissionDetail, MissionSummary, Question, TreasuryInfo } from "./types";
 
 const TODO_ID = "m-todo";
 const NOTES_ID = "m-notes";
@@ -93,6 +93,34 @@ export const mockQuestions: Question[] = [
     answered_at: "2026-11-15T10:02:00.000Z",
   },
 ];
+
+/** A canned General reply. A goal containing "broken" returns validator errors instead of a plan. */
+export function mockCreateMission(goal: string, repo: string): CreateMissionResponse {
+  if (/broken/i.test(goal)) {
+    return {
+      ok: false,
+      mission_id: null,
+      attempts: 2,
+      errors: [
+        "fake edge: u3 waits for u1 but names nothing it reads",
+        `locked path: u2 lists ${repo.replace(/\/$/, "")}/.bulletin/rules.md`,
+      ],
+    };
+  }
+  return {
+    ok: true,
+    mission_id: "m-new",
+    attempts: 1,
+    plan: {
+      briefing_version: 1,
+      units: [
+        { id: "u1", title: "Data model", task: `Store what this needs: ${goal}`, files: ["src/store.ts", "test/store.test.ts"], needs: [], lane: "gated", tier: "station", acceptance: ["pnpm test"] },
+        { id: "u2", title: "Helpers", task: "Pure helpers and their tests", files: ["src/helpers.ts", "test/helpers.test.ts"], needs: [], lane: "open", tier: "station", acceptance: ["pnpm test"] },
+        { id: "u3", title: "Screen", task: "Show it in the UI", files: ["src/view.ts", "test/view.test.ts"], needs: [{ unit: "u1", reads: "the store's exported types" }, { unit: "u2", reads: "formatting helpers" }], lane: "open", tier: "station", acceptance: ["pnpm test"] },
+      ],
+    },
+  };
+}
 
 /** The todo budget is small on purpose so the mock run crosses the 80% warning. */
 export const mockTreasury: Record<string, TreasuryInfo> = {

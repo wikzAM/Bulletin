@@ -1,7 +1,7 @@
 import type { BulletinEvent } from "@bulletin/core";
 import { parseEvent } from "./guards";
-import { mockEvents, mockMissions, mockQuestions, mockSummaries, mockTreasury } from "./mock";
-import type { MissionDetail, MissionSummary, Question, TreasuryInfo } from "./types";
+import { mockCreateMission, mockEvents, mockMissions, mockQuestions, mockSummaries, mockTreasury } from "./mock";
+import type { CreateMissionResponse, MissionDetail, MissionSummary, Question, TreasuryInfo } from "./types";
 
 /**
  * The only module that talks to the API. With NEXT_PUBLIC_API_URL unset, it serves
@@ -56,6 +56,19 @@ export async function answerQuestion(id: string, answer: string): Promise<Questi
   });
   if (!res.ok) throw new Error(`POST /questions/${id}/answer failed: ${res.status}`);
   return (await res.json()) as Question;
+}
+
+/** Ask the General for a plan. A 4xx with a CreateMissionResponse body still carries the plan errors. */
+export async function createMission(goal: string, repo: string): Promise<CreateMissionResponse> {
+  if (usingMock) return mockCreateMission(goal, repo);
+  const res = await fetch(`${API_URL}/missions`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ goal, repo }),
+  });
+  const body = (await res.json().catch(() => null)) as CreateMissionResponse | null;
+  if (body && typeof body === "object" && "ok" in body) return body;
+  throw new Error(`POST /missions failed: ${res.status}`);
 }
 
 export type ConnectionState = "connecting" | "live" | "reconnecting";

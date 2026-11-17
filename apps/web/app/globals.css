@@ -175,6 +175,44 @@ button:disabled {
   font-size: 0.85rem;
 }
 
+.mission-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-width: 40rem;
+  margin-bottom: 1.5rem;
+}
+
+.mission-form label {
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.plan-task {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.needs {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.plan-errors {
+  background: #fdf0ef;
+  border: 1px solid var(--failed);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+}
+
 .notice:empty {
   display: none;
 }
