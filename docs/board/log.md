@@ -7,3 +7,5 @@
 03:41 | cursor | 7 a11y, responsive, loading/error/empty states | cursor/web-shell@10a43fe | verify green (239 tests), web build green
 03:41 | cursor | 6 real API switch | blocked: docs/API.md not on main yet | -
 03:45 | cursor | 6 prep: adapters for codex/warroom-api docs/API.md (not ticked until API.md is on main) | cursor/web-shell@44a2f15 | verify green (259 tests), web build green
+03:40 | claude | cli --runner managed | main@53c7e6d | verify green (178)
+03:48 | claude | FIRST LIVE CLOUD MISSION mmwkg896v: 2/2 green on Managed Agents, $0.0485, 21s | node --test on integration: verified by me
