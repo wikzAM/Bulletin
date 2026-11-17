@@ -393,6 +393,36 @@ table.missions td {
   margin: 0;
 }
 
+.history {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.history summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.history ol {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.history li {
+  margin-bottom: 0.4rem;
+}
+
+.history pre {
+  margin: 0.2rem 0 0;
+  padding: 0.4rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+}
+
 .card.dim {
   opacity: 0.6;
 }
