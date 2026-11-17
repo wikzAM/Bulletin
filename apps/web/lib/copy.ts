@@ -48,7 +48,7 @@ export const copy = {
     tasks: "Tasks",
     activity: "Activity",
     activityEmpty: "Nothing has happened yet.",
-    stage: "Stage",
+    stage: "Approval",
     attempts: "Tries",
     spent: "Spent",
     lastReason: "Last problem",
@@ -65,8 +65,8 @@ export const copy = {
         none: "In progress",
       },
       sentBack: "Sent back to fix",
-      evidence: "Evidence",
-      packet: "What was sent back",
+      evidence: "What the checks reported",
+      packet: "Notes sent back for the fix",
     },
     batch: (n: number) => `Batch ${n}`,
     unplanned: "Not in the plan",
@@ -192,7 +192,7 @@ export const STATUS_LABELS: Record<UnitStatus, { label: string; icon: string }> 
 };
 
 export const LANE_LABELS: Record<Lane, string> = {
-  open: "Merges on pass",
-  gated: "Merges on first-try pass",
+  open: "Added automatically once checks pass",
+  gated: "Added automatically if checks pass on the first try",
   closed: "Always needs approval",
 };
