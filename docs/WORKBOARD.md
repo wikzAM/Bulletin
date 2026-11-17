@@ -17,9 +17,9 @@ putting your branch next to it. Merge happens only from the Claude Code session,
 ## Status
 - general: done (bulletin plan --goal), on claude/general
 - warroom-api: not started
-- web-shell: done on `cursor/web-shell`, verify and `pnpm --filter web build` green, not merged.
-  - `/` lists missions; `/missions/[id]` shows task cards by batch (status icon and text, merge stage, tries, spend) and a live activity feed.
-  - All fetching is in `apps/web/lib/api.ts`; mock data in `lib/mock.ts` until `NEXT_PUBLIC_API_URL` is set and `docs/API.md` lands.
-  - Card state comes from the pure reducer `lib/war-table.ts` (24 web tests); duplicate event ids are dropped so SSE reconnects are safe.
-  - Plain-language copy lives in `lib/copy.ts`; no new dependencies (plain CSS, no Tailwind or React Flow yet).
-  - Open on BULLETIN.md: API shapes to confirm with Codex, a browser-safe core entry, and the env var in `.env.example`.
+- web-shell: queue tasks 1-5 and 7 done on `cursor/web-shell`; verify and `pnpm --filter web build` green, not merged.
+  - Pages: `/` projects, `/missions/[id]` live task cards by batch plus spending panel and activity feed, `/questions` answer board, `/new` plan request.
+  - All fetching is in `apps/web/lib/api.ts`; mock data by default, real routes when `NEXT_PUBLIC_API_URL` is set, mapped by `lib/api-adapters.ts`.
+  - Pure logic is tested (82 web tests): event reducer, treasury, questions, new-project validation, plan batches, adapters, copy rules.
+  - Task 6 (real API) is coded against Codex's `docs/API.md` but waits for that file on main before it is ticked and checked end to end.
+  - Open on BULLETIN.md: optional API fields (goal, titles), a browser-safe core entry, and the env var in `.env.example`.
