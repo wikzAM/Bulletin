@@ -1,6 +1,7 @@
 import type { BulletinEvent, EventType, Lane, UnitStatus } from "@bulletin/core";
 import { formatCents } from "./format";
-import { isLane } from "./guards";
+import { isLane, parsePlan } from "./guards";
+import { planBatches } from "./plan";
 import type { PlannedUnit } from "./types";
 
 /** What one task card shows. Built only from the plan and the event log. */
@@ -101,6 +102,22 @@ function updateUnit(prev: UnitCard, event: BulletinEvent): UnitCard {
   return next;
 }
 
+/** A plan in plan.proposed names every unit; it sets titles, lanes and batches but not live state. */
+function applyPlan(order: string[], units: Record<string, UnitCard>, value: unknown) {
+  const plan = parsePlan(value);
+  if (!plan) return { order, units };
+  const next = { ...units };
+  const nextOrder = [...order];
+  planBatches(plan).waves.forEach((wave, i) => {
+    for (const u of wave) {
+      const prev = next[u.id];
+      if (!prev) nextOrder.push(u.id);
+      next[u.id] = { ...(prev ?? card({ id: u.id, title: u.title, lane: u.lane, wave: i + 1 })), title: u.title, lane: u.lane, wave: i + 1 };
+    }
+  });
+  return { order: nextOrder, units: next };
+}
+
 /** Fold one event into the state. Returns the same object for an event already applied. */
 export function applyEvent(state: WarTableState, event: BulletinEvent): WarTableState {
   if (event.id <= state.lastEventId) return state;
@@ -108,6 +125,8 @@ export function applyEvent(state: WarTableState, event: BulletinEvent): WarTable
   const item: FeedItem = { id: event.id, ts: event.ts, type: event.type, unit_id: event.unit_id, payload: event.payload };
   const feed = [...state.feed, item].slice(-FEED_LIMIT);
   let { order, units } = state;
+
+  if (event.type === "plan.proposed") ({ order, units } = applyPlan(order, units, event.payload.plan));
 
   const unitId = event.unit_id;
   if (unitId && (event.type in STATUS_ON || event.type === "ledger.charged")) {

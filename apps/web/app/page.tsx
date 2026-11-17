@@ -35,7 +35,7 @@ export default async function Home() {
                   <span className="badge">{copy.missionStatus[m.status]}</span>
                 </td>
                 <td data-label={t.progress}>
-                  {m.units_done} / {m.units_total}
+                  {m.units_total === null ? "–" : `${m.units_done ?? 0} / ${m.units_total}`}
                 </td>
                 <td data-label={t.started}>
                   <time dateTime={m.created_at}>{new Date(m.created_at).toLocaleString("en-US")}</time>

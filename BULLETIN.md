@@ -53,6 +53,13 @@
 - options: (a) the API matches these shapes; (b) `docs/API.md` defines different ones and the web side adapts in `lib/api.ts` only
 - recommendation: (b) is fine; whichever lands first wins, and the swap is one file.
 - working default: mock data until `NEXT_PUBLIC_API_URL` is set.
+- status: resolved by (b). Codex's `docs/API.md` (on `codex/warroom-api`) is the contract; `apps/web/lib/api-adapters.ts` maps it, including named SSE frames. Remaining small asks are in the next entry.
+
+## [2026-11-17] web-shell: three optional fields the web would show if the API sent them (for Codex)
+- question: Per `docs/API.md` the web falls back where fields are missing. Add any of these? (1) `goal` on `GET /missions` and `GET /missions/:id` (it is in the `mission.created` payload); today the list shows the repo path as the title. (2) unit `title` on `GET /missions/:id`; today the web takes titles from `plan.proposed` `payload.plan` in the stream, and shows ids for engine runs whose `plan.proposed` has only counts. (3) `source` and `briefing_ref` on questions once the answerer lands; today an answered question is shown as "Answered by a person".
+- options: (a) add them when convenient; (b) leave as is
+- recommendation: (a) for (1) and (2), each is one field read from events the API already has; (3) can wait for M2's answerer.
+- working default: fallbacks above; no web change is needed when the fields appear.
 - status: open
 
 ## [2026-11-17] web-shell: a browser-safe entry point for @bulletin/core (core contract change)

@@ -124,6 +124,27 @@ describe("applyEvent", () => {
     expect(reduceEvents(units, [ev("mission.finished", null, { shipped: 1 })]).finished).toBe(true);
   });
 
+  it("takes titles, lanes and batches from a plan in plan.proposed, keeping live state", () => {
+    const known = [{ id: "seed", title: "seed", lane: "open" as const, wave: 0, needs: [] }];
+    const plan = {
+      briefing_version: 1,
+      units: [
+        { id: "seed", title: "Seed the demo", task: "t", files: ["a"], needs: [], lane: "gated", tier: "station", acceptance: [] },
+        { id: "view", title: "Show it", task: "t", files: ["b"], needs: [{ unit: "seed", reads: "types" }], lane: "open", tier: "station", acceptance: [] },
+      ],
+    };
+    const s = reduceEvents(known, [ev("ledger.charged", "seed", { cost_cents: 2 }), ev("plan.proposed", null, { units: 2, plan })]);
+    expect(s.order).toEqual(["seed", "view"]);
+    expect(s.units.seed).toMatchObject({ title: "Seed the demo", lane: "gated", wave: 1, spent_cents: 2 });
+    expect(s.units.view).toMatchObject({ title: "Show it", lane: "open", wave: 2, status: "pending" });
+  });
+
+  it("ignores a plan.proposed payload without a usable plan", () => {
+    const s = reduceEvents(units, [ev("plan.proposed", null, { units: 4, waves: 2 }), ev("plan.proposed", null, { plan: { units: "nope" } })]);
+    expect(s.order).toEqual(["u1", "u2", "u3"]);
+    expect(s.units.u1?.title).toBe("Store");
+  });
+
   it("ignores unit events with no unit id", () => {
     const s = reduceEvents(units, [ev("unit.merged", null)]);
     expect(s.order).toEqual(["u1", "u2", "u3"]);

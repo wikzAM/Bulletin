@@ -11,8 +11,9 @@ export interface MissionSummary {
   goal: string;
   status: MissionStatus;
   created_at: string;
-  units_total: number;
-  units_done: number;
+  /** Null when the API does not report counts. */
+  units_total: number | null;
+  units_done: number | null;
 }
 
 /** A unit as the approved plan describes it. Live status comes from the event stream, not from here. */

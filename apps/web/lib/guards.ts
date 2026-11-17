@@ -1,4 +1,4 @@
-import type { BulletinEvent, EventType, Lane } from "@bulletin/core";
+import type { BulletinEvent, EventType, Lane, Plan, Unit } from "@bulletin/core";
 
 /*
  * Browser code may import only types from @bulletin/core: its index also exports config.ts, which
@@ -44,8 +44,50 @@ export function isEventType(value: unknown): value is EventType {
   return typeof value === "string" && Object.hasOwn(EVENT_TYPE_SET, value);
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+/** Parse the data line of one SSE frame; null for anything that is not a valid event. */
+export function parseEventData(text: string): BulletinEvent | null {
+  try {
+    return parseEvent(JSON.parse(text));
+  } catch {
+    return null;
+  }
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function strings(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
+}
+
+/**
+ * Read a plan for display only, filling the same defaults as PlanSchema. Units without an id and
+ * title are dropped; the server has already validated anything it sends.
+ */
+export function parsePlan(value: unknown): Plan | null {
+  if (!isRecord(value) || !Array.isArray(value.units)) return null;
+  const units: Unit[] = value.units.flatMap((u): Unit[] => {
+    if (!isRecord(u) || typeof u.id !== "string" || typeof u.title !== "string") return [];
+    const needs = Array.isArray(u.needs)
+      ? u.needs.flatMap((n) => (isRecord(n) && typeof n.unit === "string" ? [{ unit: n.unit, reads: typeof n.reads === "string" ? n.reads : "" }] : []))
+      : [];
+    return [
+      {
+        id: u.id,
+        title: u.title,
+        task: typeof u.task === "string" ? u.task : "",
+        files: strings(u.files),
+        needs,
+        lane: isLane(u.lane) ? u.lane : "open",
+        tier: typeof u.tier === "string" ? u.tier : "station",
+        acceptance: strings(u.acceptance),
+      },
+    ];
+  });
+  if (units.length === 0) return null;
+  const version = typeof value.briefing_version === "number" ? value.briefing_version : 1;
+  return { briefing_version: version, units };
 }
 
 /** Validate one SSE message the same way BulletinEventSchema does, filling the same defaults. */
