@@ -49,3 +49,4 @@
 06:13 | cursor | 12 guided /new flow (Briefing routes assumed, 404 falls back to goal-only review; see BULLETIN) | cursor/web-shell@bf0e3b7 | verify green (343 tests), web build green
 06:16 | cursor | 13 question board: who answered + tried-automatically state (API fields asked on BULLETIN) | cursor/web-shell@6471a35 | verify green (348 tests), web build green
 06:20 | cursor | 14 demo fixtures (5 states) + /demo route, view split from live stream | cursor/web-shell@bcbaa0c | verify green (357 tests), web build green
+06:23 | cursor | 15 copy pass (no merge/lane/stage jargon) + plain-language test reading forbidden-ui-terms from DECISIONS.md | cursor/web-shell@d5f3897 | verify green (363 tests), web build green; queue empty
