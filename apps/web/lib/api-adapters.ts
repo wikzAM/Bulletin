@@ -101,9 +101,15 @@ export function toQuestion(q: unknown): Question | null {
     answer: str(q.answer),
     source,
     briefing_ref: str(q.briefing_ref),
+    auto_result: autoResult(q.auto_result ?? q.answerer_result),
     created_at: str(q.created_at) ?? "",
     answered_at: str(q.answered_at),
   };
+}
+
+function autoResult(value: unknown): Question["auto_result"] {
+  const v = typeof value === "string" ? value.toLowerCase() : null;
+  return v === "silent" || v === "contradiction" ? v : null;
 }
 
 export function toQuestions(body: unknown): Question[] {

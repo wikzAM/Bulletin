@@ -95,7 +95,13 @@ describe("questions", () => {
   };
 
   it("fills source and briefing_ref the API does not send", () => {
-    expect(toQuestion(raw)).toEqual({ ...raw, source: null, briefing_ref: null });
+    expect(toQuestion(raw)).toEqual({ ...raw, source: null, briefing_ref: null, auto_result: null });
+  });
+
+  it("reads whether the automatic answerer was tried first", () => {
+    expect(toQuestion({ ...raw, auto_result: "SILENT" })?.auto_result).toBe("silent");
+    expect(toQuestion({ ...raw, answerer_result: "contradiction" })?.auto_result).toBe("contradiction");
+    expect(toQuestion({ ...raw, auto_result: "maybe" })?.auto_result).toBeNull();
   });
 
   it("treats an answered question with no source as answered by a person", () => {

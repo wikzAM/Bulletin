@@ -77,6 +77,7 @@ export const copy = {
     empty: { open: "No questions are waiting for you.", answered: "Nothing has been answered yet.", all: "No questions yet." },
     chips: {
       open: { label: "Needs an answer", icon: "?" },
+      needsYou: { label: "Tried automatically, needs you", icon: "!" },
       human: { label: "Answered by a person", icon: "✓" },
       briefing: { label: "Answered from the requirements", icon: "📄" },
       cache: { label: "Answered from an earlier answer", icon: "↺" },
@@ -88,7 +89,17 @@ export const copy = {
     submit: "Send answer",
     sending: "Sending…",
     answer: "Answer",
-    reference: (ref: string) => `From the requirements section "${ref}"`,
+    answeredBy: {
+      person: "Answered by a person",
+      requirements: "Answered automatically from the requirements",
+      earlier: "Answered automatically by reusing an earlier answer",
+      unknown: "Answered",
+      section: (text: string, ref: string) => `${text}, section “${ref}”`,
+    },
+    handover: {
+      silent: "The requirements do not cover this, so it needs your answer.",
+      contradiction: "The requirements disagree with themselves here, so it needs your answer.",
+    },
     sent: (body: string) => `Answer sent for: ${body}`,
     errors: {
       empty: "Write an answer first.",
