@@ -101,3 +101,9 @@ Needed for the Managed Agents runner adapter (apps/api/src/managed-client.ts). I
   level and skips anything it cannot read. A 404 shows "settings not shared yet".
 - The mock imports config/*.json instead of copying model names, so model ids stay out of code.
 - Limits the copy has no label for are left out rather than shown under a raw key.
+## web: /spend (2026-11-17)
+
+- Totals come from GET /missions plus one GET /missions/:id/treasury per project (cost_cents and budget_cents).
+  No new route is needed; one request per project is fine at the scale the spec describes.
+- The warning and over-budget rule lives in one place (budgetLevel in lib/treasury.ts), so the project page
+  and /spend cannot disagree. Projects without a budget are counted separately, not added to the total budget.
