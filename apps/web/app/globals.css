@@ -58,6 +58,90 @@ a {
   gap: 1rem;
 }
 
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+  background: var(--card);
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  z-index: 10;
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+}
+
+table.missions tbody th {
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .shell-header {
+    flex-wrap: wrap;
+    padding: 0.75rem 1rem;
+  }
+
+  .shell-header .tagline {
+    display: none;
+  }
+
+  .shell-nav {
+    margin-left: 0;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  main {
+    padding: 1rem;
+  }
+
+  table.missions,
+  table.missions tbody,
+  table.missions tr,
+  table.missions th,
+  table.missions td {
+    display: block;
+  }
+
+  table.missions thead {
+    position: absolute;
+    left: -9999px;
+  }
+
+  table.missions tr {
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 0;
+  }
+
+  table.missions tbody th,
+  table.missions td {
+    border: none;
+    padding: 0.2rem 0.8rem;
+  }
+
+  table.missions td::before {
+    content: attr(data-label) ": ";
+    color: var(--muted);
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .feed {
+    max-height: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 .tabs {
   display: flex;
   gap: 0.5rem;

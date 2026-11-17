@@ -8,14 +8,24 @@ export const copy = {
   appName: "Bulletin",
   tagline: "Turn a goal into a plan, and a plan into checked work.",
   nav: { projects: "Projects", questions: "Questions", newProject: "New project", label: "Main" },
+  skipToContent: "Skip to content",
+  states: {
+    loading: "Loading…",
+    error: {
+      title: "Something went wrong",
+      body: "The page could not load. The server may be down or still starting.",
+      retry: "Try again",
+    },
+    notFound: { title: "Page not found", body: "There is nothing at this address.", home: "Go to projects" },
+  },
   missionList: {
     title: "Projects",
     empty: "No projects yet.",
+    emptyAction: "Start a new project",
     goal: "Goal",
     status: "Status",
     progress: "Tasks done",
     started: "Started",
-    open: "Open",
   },
   missionPage: {
     back: "All projects",
@@ -27,7 +37,6 @@ export const copy = {
     spent: "Spent",
     lastReason: "Last problem",
     connection: { connecting: "Connecting", live: "Live", reconnecting: "Reconnecting" },
-    notFound: "That project does not exist.",
     finished: "Finished",
     batch: (n: number) => `Batch ${n}`,
     unplanned: "Not in the plan",

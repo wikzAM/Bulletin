@@ -14,7 +14,7 @@ export default async function QuestionsPage({
   const goals = Object.fromEntries(missions.map((m) => [m.id, m.goal]));
 
   return (
-    <main>
+    <main id="content">
       <h1>{copy.questions.title}</h1>
       <p className="muted">{copy.questions.intro}</p>
       <QuestionBoard initial={questions} filter={parseFilter(status)} goals={goals} />

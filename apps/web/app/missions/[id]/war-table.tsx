@@ -142,14 +142,16 @@ export function WarTable({
         {state.feed.length === 0 ? (
           <p className="muted">{t.activityEmpty}</p>
         ) : (
-          <ol className="feed" aria-live="polite">
-            {[...state.feed].reverse().map((item) => (
-              <li key={item.id}>
-                <time dateTime={item.ts}>{new Date(item.ts).toLocaleTimeString("en-US")}</time>
-                {describeEvent(item, titles)}
-              </li>
-            ))}
-          </ol>
+          <div role="log" aria-label={t.activity}>
+            <ol className="feed">
+              {[...state.feed].reverse().map((item) => (
+                <li key={item.id}>
+                  <time dateTime={item.ts}>{new Date(item.ts).toLocaleTimeString("en-US")}</time>
+                  {describeEvent(item, titles)}
+                </li>
+              ))}
+            </ol>
+          </div>
         )}
       </section>
     </div>

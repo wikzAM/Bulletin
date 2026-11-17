@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { getMission, getTreasury } from "../../../lib/api";
 import { copy } from "../../../lib/copy";
 import { WarTable } from "./war-table";
@@ -11,19 +12,15 @@ export default async function MissionPage({ params }: { params: Promise<{ id: st
   const [mission, treasury] = await Promise.all([getMission(missionId), getTreasury(missionId)]);
   const t = copy.missionPage;
 
-  if (!mission) {
-    return (
-      <main>
-        <p>{t.notFound}</p>
-        <Link href="/">{t.back}</Link>
-      </main>
-    );
-  }
+  if (!mission) notFound();
 
   return (
-    <main>
+    <main id="content">
       <p>
-        <Link href="/">← {t.back}</Link>
+        <Link href="/">
+          <span aria-hidden="true">← </span>
+          {t.back}
+        </Link>
       </p>
       <h1>{mission.goal}</h1>
       <p className="muted">
