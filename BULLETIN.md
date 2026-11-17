@@ -65,3 +65,10 @@
 - question: The web app reads `NEXT_PUBLIC_BULLETIN_API_URL` (browser-visible); unset means mock data. Add it to `.env.example` next to `API_URL`? web-shell does not own that file.
 - recommendation: yes, empty by default.
 - status: open
+
+## [2026-11-17] Managed Agents: adapter, repo access and secrets
+- question: The Managed Agents runner is built and tested against an injected client. To run it for real we need (1) the `@anthropic-ai/sdk` dependency and a thin adapter, (2) a GitHub remote the cloud sandbox can push to, and (3) an ANTHROPIC_API_KEY (Claude Code login does not cover Managed Agents).
+- options: (a) add the SDK + adapter now and test it with your API key when you wake up; (b) wait until the AWS/site setup is done
+- recommendation: (a). It is one dependency and one small file. A GitHub token with push rights to a scratch repo is needed; use a throwaway repo, not Bulletin.
+- working default: not started; the local Claude Code runner stays the default
+- status: open
