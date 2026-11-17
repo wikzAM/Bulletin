@@ -55,3 +55,4 @@
 06:20 | cursor | 14 demo fixtures (5 states) + /demo route, view split from live stream | cursor/web-shell@bcbaa0c | verify green (357 tests), web build green
 06:23 | cursor | 15 copy pass (no merge/lane/stage jargon) + plain-language test reading forbidden-ui-terms from DECISIONS.md | cursor/web-shell@d5f3897 | verify green (363 tests), web build green; queue empty
 07:05 | coordinator | tick 3: merged codex (Briefing interview, Answerer, cost guard, error docs) and cursor (squashed: guided /new, answerer states, /demo, copy checks); main 376 tests; claude: engine abort signal + runners.ts (377 tests); queues refilled
+07:11 | cursor | 12 follow-up: /new on the real Briefing routes (POST /briefings {goal}, per-answer, briefing_id plan; 503 falls back) | cursor/web-shell@961fc12 | verify green (385 tests), web build green
