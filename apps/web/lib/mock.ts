@@ -1,0 +1,96 @@
+import type { BulletinEvent, EventType } from "@bulletin/core";
+import type { MissionDetail, MissionSummary } from "./types";
+
+const TODO_ID = "m-todo";
+const NOTES_ID = "m-notes";
+
+export const mockMissions: MissionDetail[] = [
+  {
+    id: TODO_ID,
+    goal: "Add due dates and a filter for overdue items to the todo app",
+    status: "running",
+    created_at: "2026-11-16T14:00:00.000Z",
+    repo: "examples/todo-app",
+    units_total: 4,
+    units_done: 1,
+    units: [
+      { id: "u1", title: "Due date field in the store", lane: "gated", wave: 1, needs: [] },
+      { id: "u2", title: "Date formatting helpers", lane: "open", wave: 1, needs: [] },
+      { id: "u3", title: "Overdue filter", lane: "open", wave: 2, needs: ["u1"] },
+      { id: "u4", title: "Database migration for due dates", lane: "closed", wave: 2, needs: ["u1"] },
+    ],
+  },
+  {
+    id: NOTES_ID,
+    goal: "Markdown preview for notes",
+    status: "finished",
+    created_at: "2026-11-15T09:30:00.000Z",
+    repo: "examples/notes",
+    units_total: 1,
+    units_done: 1,
+    units: [{ id: "u1", title: "Preview pane", lane: "open", wave: 1, needs: [] }],
+  },
+];
+
+export function mockSummaries(): MissionSummary[] {
+  return mockMissions.map(({ id, goal, status, created_at, units_total, units_done }) => ({
+    id,
+    goal,
+    status,
+    created_at,
+    units_total,
+    units_done,
+  }));
+}
+
+type Step = [type: EventType, unitId: string | null, payload?: Record<string, unknown>];
+
+function build(missionId: string, steps: Step[]): BulletinEvent[] {
+  const start = Date.parse("2026-11-16T14:00:00.000Z");
+  return steps.map(([type, unitId, payload], i) => ({
+    id: i + 1,
+    mission_id: missionId,
+    ts: new Date(start + i * 7_000).toISOString(),
+    type,
+    unit_id: unitId,
+    payload: payload ?? {},
+  }));
+}
+
+export const mockEvents: Record<string, BulletinEvent[]> = {
+  [TODO_ID]: build(TODO_ID, [
+    ["mission.created", null, { repo: "examples/todo-app", base: "main" }],
+    ["plan.proposed", null, { units: 4, waves: 2 }],
+    ["plan.approved", null],
+    ["wave.started", null, { wave: 1, units: ["u1", "u2"] }],
+    ["unit.started", "u1", { lane: "gated" }],
+    ["attempt.started", "u1", { attempt: 1, tier: "station", model: "claude-sonnet-5-5" }],
+    ["unit.started", "u2", { lane: "open" }],
+    ["attempt.started", "u2", { attempt: 1, tier: "station", model: "claude-sonnet-5-5" }],
+    ["dispatch.asked", "u1", { question: "Should due dates include a time?" }],
+    ["dispatch.answered", "u1", { source: "briefing", briefing_ref: "Features" }],
+    ["ledger.charged", "u2", { attempt: 1, model: "claude-sonnet-5-5", cost_cents: 4.2 }],
+    ["pass.green", "u2", { attempt: 1, reason: "all checks passed" }],
+    ["attempt.ended", "u2", { attempt: 1, result: "green" }],
+    ["unit.merged", "u2", { attempt: 1 }],
+    ["ledger.charged", "u1", { attempt: 1, model: "claude-sonnet-5-5", cost_cents: 6.1 }],
+    ["pass.red", "u1", { attempt: 1, reason: "tests failed" }],
+    ["attempt.ended", "u1", { attempt: 1, result: "red" }],
+    ["unit.sent_back", "u1", { attempt: 1, reason: "tests failed" }],
+    ["attempt.started", "u1", { attempt: 2, tier: "station", model: "claude-sonnet-5-5" }],
+    ["ledger.charged", "u1", { attempt: 2, model: "claude-sonnet-5-5", cost_cents: 3.5 }],
+    ["pass.green", "u1", { attempt: 2, reason: "all checks passed" }],
+    ["attempt.ended", "u1", { attempt: 2, result: "green" }],
+    ["unit.held", "u1", { lane: "gated", attempt: 2, branch: "bulletin/m-todo/u1-a2" }],
+    ["decision.opened", "u1", { kind: "gated_retry", branch: "bulletin/m-todo/u1-a2" }],
+  ]),
+  [NOTES_ID]: build(NOTES_ID, [
+    ["mission.created", null, { repo: "examples/notes", base: "main" }],
+    ["plan.approved", null],
+    ["unit.started", "u1", { lane: "open" }],
+    ["attempt.started", "u1", { attempt: 1, tier: "station", model: "claude-sonnet-5-5" }],
+    ["pass.green", "u1", { attempt: 1, reason: "all checks passed" }],
+    ["unit.merged", "u1", { attempt: 1 }],
+    ["mission.finished", null, { shipped: 1, held: 0, failed: 0 }],
+  ]),
+};
