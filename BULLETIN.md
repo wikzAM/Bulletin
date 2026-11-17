@@ -136,3 +136,9 @@
   decision.resolved case in apps/web/lib/war-table.ts need to change. GET /missions/:id/decisions is not used:
   the page already has the stream.
 - status: open.
+## web: GET /missions/:id/rules body (cursor, 2026-11-17)
+
+- question: for Codex task 22, the web reads `{rules, lessons}` as markdown strings (null or missing means an
+  empty file; `rules_md` and `lessons_md` are also accepted). A 404 with "Mission not found" shows the not-found
+  page; any other 404 or 405 shows "not shared yet". If the body differs, only toRulesInfo needs to change.
+- status: open.
