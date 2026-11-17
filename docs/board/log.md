@@ -26,3 +26,4 @@
 04:53 | cursor | 6 real API switch, end-to-end against apps/api with a seeded log | cursor/web-shell@71f85ab | verify green (301 tests), web build green
 04:49 | coordinator | tick 1: merged codex/warroom-api (219 tests green) and cursor/web-shell (squashed: Cursor co-author trailers; 260 tests green, web build ok); main verify 301 tests green; queues refilled
 05:16 | cursor | 8 lib/api.ts tested against real apps/api routes in-process (task 6 stays ticked: this passes) | cursor/web-shell@bea7ffa | verify green (308 tests), web build green
+05:20 | cursor | 9 per-task try history and send-back packets | cursor/web-shell@ae19f83 | verify green, web build green
