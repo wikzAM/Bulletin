@@ -8,14 +8,15 @@ import {
   toMissionSummaries,
   toQuestion,
   toQuestions,
+  toResolveResult,
   toSettings,
   toSpendInfo,
   toTreasuryInfo,
 } from "./api-adapters";
 import { EVENT_TYPE_LIST, parseEventData } from "./guards";
-import { mockAnswerBriefing, mockApproveMission, mockCreateMission, mockEvents, mockStartBriefing, mockMissions, mockQuestions, mockSettings, mockSpend, mockSummaries, mockTreasury } from "./mock";
+import { mockAnswerBriefing, mockApproveMission, mockCreateMission, mockEvents, mockStartBriefing, mockMissions, mockQuestions, mockResolveDecision, mockSettings, mockSpend, mockSummaries, mockTreasury } from "./mock";
 import type { ProjectSpend } from "./spend";
-import type { ApproveResult, CreateMissionResponse, MissionDetail, MissionSummary, Question, SettingsInfo, TreasuryInfo } from "./types";
+import type { ApproveResult, CreateMissionResponse, MissionDetail, MissionSummary, Question, ResolveResult, SettingsInfo, TreasuryInfo } from "./types";
 
 /**
  * The only module that talks to the API (routes in docs/API.md). With NEXT_PUBLIC_API_URL unset,
@@ -120,6 +121,13 @@ export async function createMission(goal: string, repo: string, briefingId: stri
   if (usingMock) return mockCreateMission(goal, repo);
   const res = await postJson("/missions", briefingId ? { goal, repo, briefing_id: briefingId } : { goal, repo });
   return toCreateMissionResponse(res.status, res.body);
+}
+
+/** Record a person's OK or rejection for a held task. The engine does not act on it yet (docs/API.md). */
+export async function resolveDecision(missionId: string, unitId: string, choice: "approve" | "reject"): Promise<ResolveResult> {
+  if (usingMock) return mockResolveDecision(missionId, unitId, choice);
+  const { status, body } = await postJson(`/missions/${encodeURIComponent(missionId)}/decisions/${encodeURIComponent(unitId)}/resolve`, { choice });
+  return toResolveResult(status, body);
 }
 
 /** Approve the proposed plan and start the work. Refusals (budget, already approved) come back as a reason, not a throw. */

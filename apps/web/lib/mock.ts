@@ -3,7 +3,7 @@ import models from "../../../config/models.json";
 import prices from "../../../config/prices.json";
 import type { BriefingReply } from "./api-adapters";
 import { briefingFromGoal, briefingGoal } from "./interview";
-import type { ApproveResult, CreateMissionResponse, MissionDetail, MissionSummary, Question, TreasuryInfo } from "./types";
+import type { ApproveResult, CreateMissionResponse, MissionDetail, MissionSummary, Question, ResolveResult, TreasuryInfo } from "./types";
 
 const TODO_ID = "m-todo";
 const NOTES_ID = "m-notes";
@@ -299,4 +299,15 @@ export function mockSpend(id: string): { spent_cents: number; budget_cents: numb
     .filter((e) => e.type === "ledger.charged")
     .reduce((sum, e) => sum + (typeof e.payload.cost_cents === "number" ? e.payload.cost_cents : 0), 0);
   return { spent_cents: spent, budget_cents: mockTreasury[id]?.budget_cents ?? null };
+}
+const resolvedMock = new Set<string>();
+
+/** Mock mode records the choice in memory; the replayed stream does not change. */
+export function mockResolveDecision(missionId: string, unitId: string, _choice: "approve" | "reject"): ResolveResult {
+  const open = (mockEvents[missionId] ?? []).some((e) => e.type === "decision.opened" && e.unit_id === unitId);
+  if (!open) return { ok: false, reason: "not_found" };
+  const key = `${missionId}/${unitId}`;
+  if (resolvedMock.has(key)) return { ok: false, reason: "already" };
+  resolvedMock.add(key);
+  return { ok: true };
 }

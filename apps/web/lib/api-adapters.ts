@@ -1,6 +1,6 @@
 import { isLane, isRecord, parsePlan } from "./guards";
 import type { InterviewQuestion } from "./interview";
-import type { ApproveRefusal, ApproveResult, CreateMissionResponse, MissionDetail, MissionStatus, MissionSummary, PlannedUnit, Question, SettingsInfo, TreasuryInfo } from "./types";
+import type { ApproveRefusal, ApproveResult, CreateMissionResponse, MissionDetail, MissionStatus, MissionSummary, PlannedUnit, Question, ResolveResult, SettingsInfo, TreasuryInfo } from "./types";
 
 /*
  * Turn API bodies (docs/API.md on codex/warroom-api) into the shapes the pages use. Everything here
@@ -227,4 +227,13 @@ export function toSpendInfo(body: unknown): { spent_cents: number; budget_cents:
   const budget = num(body.budget_cents);
   if (spent === null && budget === null) return null;
   return { spent_cents: spent ?? 0, budget_cents: budget };
+}
+/** POST /missions/:id/decisions/:unit/resolve (Codex task 21). A missing route reads as unavailable. */
+export function toResolveResult(status: number, body: unknown): ResolveResult {
+  if (status >= 200 && status < 300) return { ok: true };
+  const error = isRecord(body) ? str(body.error) : null;
+  if (status === 405 || (status === 404 && error === "Route not found")) return { ok: false, reason: "unavailable" };
+  if (status === 404) return { ok: false, reason: "not_found" };
+  if (status === 409) return { ok: false, reason: "already" };
+  throw new Error(`Resolve failed: ${status}${error ? ` ${error}` : ""}`);
 }

@@ -690,3 +690,36 @@ ul.patterns {
   min-width: 6rem;
   margin-top: 0.3rem;
 }
+
+.held {
+  max-width: 40rem;
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--held);
+  border-left-width: 4px;
+  border-radius: 6px;
+}
+
+.held h2 {
+  margin: 0 0 0.25rem;
+}
+
+.held ul {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.held li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.held h3,
+.held p {
+  margin: 0;
+}

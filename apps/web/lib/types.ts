@@ -74,3 +74,6 @@ export interface SettingsInfo {
   defaultBudgetCents: number | null;
   unitAllowanceCents: number | null;
 }
+export type ResolveRefusal = "already" | "not_found" | "unavailable";
+/** POST /missions/:id/decisions/:unit/resolve. Recording only: the engine does not resume held tasks yet. */
+export type ResolveResult = { ok: true } | { ok: false; reason: ResolveRefusal };
