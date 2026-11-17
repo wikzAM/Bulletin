@@ -7,7 +7,23 @@ import type { Lane, UnitStatus } from "@bulletin/core";
 export const copy = {
   appName: "Bulletin",
   tagline: "Turn a goal into a plan, and a plan into checked work.",
-  nav: { projects: "Projects", questions: "Questions", newProject: "New project", label: "Main" },
+  nav: { projects: "Projects", questions: "Questions", newProject: "New project", demo: "Demo", label: "Main" },
+  demo: {
+    title: "Demo",
+    intro: "Sample projects in each state, built from fixed data. Nothing here talks to the server.",
+    tabsLabel: "Sample states",
+    badge: "Sample data",
+    scenarios: {
+      running: { title: "Running", summary: "One task is done and another is being worked on." },
+      held: { title: "Waiting for approval", summary: "A finished task passed its checks and waits for someone to approve it." },
+      "sent-back": {
+        title: "Sent back",
+        summary: "A task failed its checks, was sent back with notes on what to fix, and is on its second try. Open its history to see why.",
+      },
+      "over-budget": { title: "Over budget", summary: "Spending has gone past the budget set for the project." },
+      paused: { title: "Paused", summary: "Work stopped because the next step would go over the budget." },
+    },
+  },
   skipToContent: "Skip to content",
   states: {
     loading: "Loading…",
