@@ -59,3 +59,4 @@
 07:16 | cursor | 16 approve plan on the project page (409 cost guard in plain words; Stop hidden, no route in docs/API.md yet) | cursor/web-shell@6df1416 | verify green (395 tests), web build green
 07:20 | cursor | 17 /settings: jobs, models, limits and prices (mock reads config/; GET /config shape guessed, asked on BULLETIN) | cursor/web-shell@2d5a701 | verify green (402 tests), web build green
 07:24 | cursor | 18 /spend: per-project spend vs budget, 80% warning, totals (live test against the treasury route) | cursor/web-shell@dafb20c | verify green (412 tests), web build green
+07:27 | cursor | 19 review: build has no warnings; root loading/error/not-found cover every route; empty states checked, added one to the task board; unused answersPayload + back action flagged on BULLETIN (tests protect them) | cursor/web-shell@f3e8ac5 | verify green (413 tests), web build green
