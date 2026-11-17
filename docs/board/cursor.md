@@ -5,4 +5,4 @@
 - [x] 4. Question board page "/questions": list, answer form, status chips (mock now; POST /questions/:id/answer later).
 - [x] 5. New mission page "/new": goal textarea, repo field, shows the returned plan as a unit graph/list with errors if invalid (mock now; POST /missions).
 - [ ] 6. Switch lib/api.ts from mock to real fetch/EventSource behind NEXT_PUBLIC_API_URL, keeping mock as fallback when unset. Only after docs/API.md exists on main (git merge main).
-- [ ] 7. Accessibility and responsive pass, empty/error/loading states for every page, tests for the pure logic.
+- [x] 7. Accessibility and responsive pass, empty/error/loading states for every page, tests for the pure logic.

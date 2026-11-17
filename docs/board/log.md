@@ -4,3 +4,5 @@
 03:30 | cursor | 3 treasury panel | cursor/web-shell@ad4d8d1 | verify green (211 tests), web build green
 03:34 | cursor | 4 question board /questions | cursor/web-shell@634280b | verify green (225 tests), web build green
 03:38 | cursor | 5 new project page /new | cursor/web-shell@c55cef1 | verify green (234 tests), web build green
+03:41 | cursor | 7 a11y, responsive, loading/error/empty states | cursor/web-shell@10a43fe | verify green (239 tests), web build green
+03:41 | cursor | 6 real API switch | blocked: docs/API.md not on main yet | -
