@@ -64,12 +64,13 @@ export interface MissionDetail extends MissionSummary {
   units: PlannedUnit[];
 }
 
-/** What GET /config reports for the settings page: models per job, prices and limits. No secrets. */
+/** GET /config: models per job, the default file rules and the spend limits. No secrets. */
 export interface SettingsInfo {
   roles: { role: string; model: string; fallback: string | null; escalate: string | null }[];
   tiers: { tier: string; model: string }[];
-  prices: { model: string; input: number; output: number }[];
-  pricesAsOf: string | null;
-  limits: Record<string, number>;
+  /** Models with a price on file; a task on any other model cannot be priced. */
+  pricedModels: string[];
+  lanes: { closed: string[]; gated: string[] } | null;
   defaultBudgetCents: number | null;
+  unitAllowanceCents: number | null;
 }

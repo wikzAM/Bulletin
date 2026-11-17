@@ -278,15 +278,20 @@ export const mockEvents: Record<string, BulletinEvent[]> = {
   ]),
 };
 
-/** A guess at the GET /config body. Model names and prices come from config/, never from code. */
+/** The GET /config body. Model names come from config/; the lanes copy DEFAULT_LANES (a test keeps them equal). */
 export function mockSettings(): unknown {
   return {
-    models,
-    prices,
-    limits: { maxUnits: 12, maxAttempts: 3, parallel: 4, maxQuestionsPerAttempt: 10, maxDiffLines: 400 },
-    default_budget_cents: 500,
+    roles: models.roles,
+    tiers: models.tiers,
+    lanes: {
+      closed: ["**/migrations/**", "**/*migration*", "**/*payment*", "infra/**", "**/*.env*", "**/*secret*"],
+      gated: ["**/package.json", "**/pnpm-lock.yaml", "**/package-lock.json", "**/shared/**", "**/db/**", "**/*schema*"],
+    },
+    priced_models: Object.keys(prices.models).sort(),
+    limits: { default_budget_cents: 500, unit_allowance_cents: 200 },
   };
 }
+
 /** Spend for one mock project: its ledger.charged costs and its mock budget. */
 export function mockSpend(id: string): { spent_cents: number; budget_cents: number | null } | null {
   if (!mockMissions.some((m) => m.id === id)) return null;

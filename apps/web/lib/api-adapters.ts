@@ -193,28 +193,32 @@ function records(value: unknown): [string, Record<string, unknown>][] {
   return isRecord(value) ? Object.entries(value).flatMap(([k, v]) => (isRecord(v) ? [[k, v] as [string, Record<string, unknown>]] : [])) : [];
 }
 
-/** GET /config is not documented yet (Codex task 18); reads config/models.json and prices.json shapes. */
+function strings(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => str(v) !== null) : [];
+}
+
+/** GET /config: { roles, tiers, lanes, priced_models, limits: { default_budget_cents, unit_allowance_cents } }. */
 export function toSettings(body: unknown): SettingsInfo | null {
   if (!isRecord(body)) return null;
-  const models = isRecord(body.models) && (isRecord(body.models.roles) || isRecord(body.models.tiers)) ? body.models : body;
-  const roles = records(models.roles).flatMap(([role, r]) => {
+  const roles = records(body.roles).flatMap(([role, r]) => {
     const model = str(r.model);
     return model ? [{ role, model, fallback: str(r.fallback), escalate: str(r.escalate) }] : [];
   });
-  const tiers = isRecord(models.tiers)
-    ? Object.entries(models.tiers).flatMap(([tier, m]) => (str(m) ? [{ tier, model: m as string }] : []))
+  const tiers = isRecord(body.tiers)
+    ? Object.entries(body.tiers).flatMap(([tier, m]) => (str(m) ? [{ tier, model: m as string }] : []))
     : [];
-  const priceTable = isRecord(body.prices) ? body.prices : {};
-  const prices = records(priceTable.models).flatMap(([model, p]) => {
-    const input = num(p.input);
-    const output = num(p.output);
-    return input !== null && output !== null ? [{ model, input, output }] : [];
-  });
-  const limits: Record<string, number> = {};
-  if (isRecord(body.limits)) for (const [k, v] of Object.entries(body.limits)) if (num(v) !== null) limits[k] = v as number;
-  const defaultBudgetCents = num(body.default_budget_cents);
-  if (roles.length === 0 && tiers.length === 0 && prices.length === 0 && Object.keys(limits).length === 0 && defaultBudgetCents === null) return null;
-  return { roles, tiers, prices, pricesAsOf: str(priceTable.as_of), limits, defaultBudgetCents };
+  const lanes = isRecord(body.lanes) ? { closed: strings(body.lanes.closed), gated: strings(body.lanes.gated) } : null;
+  const limits = isRecord(body.limits) ? body.limits : {};
+  const info: SettingsInfo = {
+    roles,
+    tiers,
+    pricedModels: strings(body.priced_models),
+    lanes,
+    defaultBudgetCents: num(limits.default_budget_cents),
+    unitAllowanceCents: num(limits.unit_allowance_cents),
+  };
+  const nothing = roles.length === 0 && tiers.length === 0 && info.pricedModels.length === 0 && lanes === null;
+  return nothing && info.defaultBudgetCents === null && info.unitAllowanceCents === null ? null : info;
 }
 /** GET /missions/:id/treasury: total spend (cost_cents) and the budget, which may be null. */
 export function toSpendInfo(body: unknown): { spent_cents: number; budget_cents: number | null } | null {

@@ -672,8 +672,18 @@ table.settings td {
   margin-top: 1.5rem;
 }
 
-table.settings code {
+table.settings code,
+ul.patterns code {
   font-size: 0.95rem;
+}
+
+ul.patterns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .spend-meter {
