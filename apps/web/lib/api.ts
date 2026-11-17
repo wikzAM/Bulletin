@@ -4,10 +4,10 @@ import { mockEvents, mockMissions, mockSummaries } from "./mock";
 import type { MissionDetail, MissionSummary } from "./types";
 
 /**
- * The only module that talks to the API. With NEXT_PUBLIC_BULLETIN_API_URL unset, it serves
+ * The only module that talks to the API. With NEXT_PUBLIC_API_URL unset, it serves
  * lib/mock.ts so the UI works before the real routes exist.
  */
-const API_URL = process.env.NEXT_PUBLIC_BULLETIN_API_URL?.replace(/\/$/, "") ?? "";
+const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
 
 export const usingMock = API_URL === "";
 

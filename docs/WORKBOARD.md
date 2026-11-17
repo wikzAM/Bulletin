@@ -19,7 +19,7 @@ putting your branch next to it. Merge happens only from the Claude Code session,
 - warroom-api: not started
 - web-shell: done on `cursor/web-shell`, verify and `pnpm --filter web build` green, not merged.
   - `/` lists missions; `/missions/[id]` shows task cards by batch (status icon and text, merge stage, tries, spend) and a live activity feed.
-  - All fetching is in `apps/web/lib/api.ts`; mock data in `lib/mock.ts` until `NEXT_PUBLIC_BULLETIN_API_URL` is set and `docs/API.md` lands.
+  - All fetching is in `apps/web/lib/api.ts`; mock data in `lib/mock.ts` until `NEXT_PUBLIC_API_URL` is set and `docs/API.md` lands.
   - Card state comes from the pure reducer `lib/war-table.ts` (24 web tests); duplicate event ids are dropped so SSE reconnects are safe.
   - Plain-language copy lives in `lib/copy.ts`; no new dependencies (plain CSS, no Tailwind or React Flow yet).
   - Open on BULLETIN.md: API shapes to confirm with Codex, a browser-safe core entry, and the env var in `.env.example`.
