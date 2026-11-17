@@ -1,6 +1,6 @@
 import { copy, STATUS_LABELS } from "./copy";
 import type { MissionStatus, StopResult } from "./types";
-import type { Ending, UnitCard, WarTableState } from "./war-table";
+import type { AttemptRecord, Ending, UnitCard, WarTableState } from "./war-table";
 
 /** Stop is offered while the project runs and the stream has not reported the end. */
 export function canStop(status: MissionStatus, state: WarTableState): boolean {
@@ -27,4 +27,9 @@ export function cardStatus(unit: UnitCard, ending: Ending | null): { label: stri
     if (unit.status === "pending") return copy.missionPage.notStarted;
   }
   return STATUS_LABELS[unit.status];
+}
+export function attemptResultLabel(attempt: AttemptRecord, ending: Ending | null): string {
+  const results = copy.missionPage.history.results;
+  if (attempt.result) return results[attempt.result];
+  return ending && ending !== "done" ? results.unfinished : results.none;
 }

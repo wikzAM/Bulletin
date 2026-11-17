@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { BulletinEvent, EventType } from "@bulletin/core";
 import { toMissionSummaries, toStopResult } from "../lib/api-adapters";
 import { copy } from "../lib/copy";
-import { canStop, cardStatus, stopMessage } from "../lib/ending";
+import { attemptResultLabel, canStop, cardStatus, stopMessage } from "../lib/ending";
 import { demoScenario, demoState } from "../lib/fixtures";
 import { mockMissions, mockStopMission } from "../lib/mock";
 import type { MissionStatus, PlannedUnit } from "../lib/types";
@@ -44,6 +44,14 @@ describe("task labels after the project ended early", () => {
     );
     expect(cardStatus(s.units.u1!, s.ending)).toEqual({ label: "Stopped before it finished", icon: "■" });
     expect(cardStatus(s.units.u2!, s.ending)).toEqual({ label: "Not started", icon: "–" });
+  });
+
+  it("say a try without a result did not finish, instead of in progress", () => {
+    const s = reduceEvents(units, [{ ...ev("attempt.started", { attempt: 1 }), unit_id: "u1" }]);
+    const attempt = s.units.u1!.history[0]!;
+    expect(attemptResultLabel(attempt, null)).toBe("In progress");
+    expect(attemptResultLabel(attempt, "interrupted")).toBe("Did not finish");
+    expect(attemptResultLabel({ ...attempt, result: "green" }, "interrupted")).toBe("Checks passed");
   });
 
   it("keep the normal labels while running and after a normal finish", () => {

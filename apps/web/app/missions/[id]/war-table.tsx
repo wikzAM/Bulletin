@@ -6,7 +6,7 @@ import { approveMission, resolveDecision, stopMission, subscribeEvents, type Con
 import { approveMessage, canApprove, type ApproveMessage } from "../../../lib/approve";
 import { copy, LANE_LABELS } from "../../../lib/copy";
 import { heldForYou, resolveMessage } from "../../../lib/decisions";
-import { canStop, cardStatus, stopMessage } from "../../../lib/ending";
+import { attemptResultLabel, canStop, cardStatus, stopMessage } from "../../../lib/ending";
 import { formatCents, formatPercent } from "../../../lib/format";
 import { summarizeTreasury, type TreasurySummary } from "../../../lib/treasury";
 import type { MissionStatus, PlannedUnit, TreasuryInfo } from "../../../lib/types";
@@ -73,7 +73,7 @@ function TreasuryPanel({ summary }: { summary: TreasurySummary }) {
   );
 }
 
-function History({ history }: { history: AttemptRecord[] }) {
+function History({ history, ending }: { history: AttemptRecord[]; ending: Ending | null }) {
   const h = t.history;
   return (
     <details className="history">
@@ -81,7 +81,7 @@ function History({ history }: { history: AttemptRecord[] }) {
       <ol>
         {history.map((a) => (
           <li key={a.attempt}>
-            <strong>{h.tryLabel(a.attempt)}</strong>: {h.results[a.result ?? "none"]}
+            <strong>{h.tryLabel(a.attempt)}</strong>: {attemptResultLabel(a, ending)}
             {a.reason && a.result !== "green" && ` (${a.reason})`}
             {a.spent_cents > 0 && ` · ${formatCents(a.spent_cents)}`}
             {a.sent_back && <div className="muted">{h.sentBack}</div>}
@@ -126,7 +126,7 @@ function TaskCard({ unit, ending }: { unit: UnitCard; ending: Ending | null }) {
           </>
         )}
       </dl>
-      {unit.history.length > 0 && <History history={unit.history} />}
+      {unit.history.length > 0 && <History history={unit.history} ending={ending} />}
     </article>
   );
 }

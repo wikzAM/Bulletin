@@ -80,6 +80,7 @@ export const copy = {
         error: "Stopped with an error",
         cancelled: "Cancelled",
         none: "In progress",
+        unfinished: "Did not finish",
       },
       sentBack: "Sent back to fix",
       evidence: "What the checks reported",
