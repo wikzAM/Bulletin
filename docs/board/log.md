@@ -70,3 +70,4 @@
 08:00 | cursor | 21 rules and lessons page /missions/:id/lessons (newest first, parser tested against packages/graph writers; route body asked on BULLETIN) | cursor/web-shell@5c5d4e8 | verify green (445 tests), web build green
 08:03 | cursor | 22 plan dependency graph on the project page (SVG, layout tested: columns by batch, no overlaps, edges; text version) | cursor/web-shell@8e56928 | verify green (455 tests), web build green
 08:09 | cursor | 23 stopped/interrupted endings (reducer, list statuses, card labels, demo scenarios) + Stop button now that /stop is documented | cursor/web-shell@86fbf31 | verify green (467 tests), web build green; queue empty
+08:11 | cursor | 23 follow-up: unfinished try after a stop reads 'Did not finish' in the history | cursor/web-shell@f234ed9 | verify green (468 tests), web build green
