@@ -2,3 +2,4 @@
 03:21 | claude | managed-agents runner | main@57658a1 | verify green (175 tests)
 03:26 | cursor | 1-2 web shell, mission list, war table, event reducer | cursor/web-shell@9258850 | verify green (199 tests), web build green
 03:30 | cursor | 3 treasury panel | cursor/web-shell@ad4d8d1 | verify green (211 tests), web build green
+03:34 | cursor | 4 question board /questions | cursor/web-shell@634280b | verify green (225 tests), web build green
