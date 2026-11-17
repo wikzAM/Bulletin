@@ -723,3 +723,24 @@ ul.patterns {
 .held p {
   margin: 0;
 }
+
+ul.lesson-list {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  max-width: 48rem;
+}
+
+ul.lesson-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: none;
+}
+
+ul.lesson-list li:first-child {
+  border-top: 1px solid var(--border);
+}

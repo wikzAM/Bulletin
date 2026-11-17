@@ -311,3 +311,19 @@ export function mockResolveDecision(missionId: string, unitId: string, _choice: 
   resolvedMock.add(key);
   return { ok: true };
 }
+const LESSONS_HEADER = "# Lessons\n\nOne line per send-back.\n";
+const RULES_HEADER = "# Rules\n\nRules about how to cut units, promoted from lessons.md.\n";
+
+/** .bulletin/rules.md and lessons.md as the engine writes them (packages/graph send-back.ts). */
+const mockRuleFiles: Record<string, { rules: string; lessons: string }> = {
+  [TODO_ID]: {
+    rules: `${RULES_HEADER}- Keep database migrations in a task of their own\n- Cut units so this cannot recur: missing a test for the empty list\n`,
+    lessons: `${LESSONS_HEADER}- missing a test for the empty list (list: Todo list view)\n- missing a test for the empty list (done-filter: Done filter)\n- tests failed (u1: Due date field in the store)\n`,
+  },
+  [NOTES_ID]: { rules: RULES_HEADER, lessons: LESSONS_HEADER },
+  [SEARCH_ID]: { rules: RULES_HEADER, lessons: LESSONS_HEADER },
+};
+
+export function mockRules(id: string): { rules: string; lessons: string } | null {
+  return mockRuleFiles[id] ?? null;
+}

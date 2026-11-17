@@ -24,7 +24,8 @@ export default async function MissionPage({ params }: { params: Promise<{ id: st
       </p>
       <h1>{mission.goal}</h1>
       <p className="muted">
-        {mission.repo} · <span className="badge">{copy.missionStatus[mission.status]}</span>
+        {mission.repo} · <span className="badge">{copy.missionStatus[mission.status]}</span> ·{" "}
+        <Link href={`/missions/${encodeURIComponent(mission.id)}/lessons`}>{t.lessonsLink}</Link>
       </p>
       <WarTable missionId={mission.id} status={mission.status} units={mission.units} treasury={treasury} />
     </main>

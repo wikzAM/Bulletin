@@ -237,3 +237,13 @@ export function toResolveResult(status: number, body: unknown): ResolveResult {
   if (status === 409) return { ok: false, reason: "already" };
   throw new Error(`Resolve failed: ${status}${error ? ` ${error}` : ""}`);
 }
+/** GET /missions/:id/rules (Codex task 22): the two files as text; a missing file reads as empty. */
+export function toRulesInfo(body: unknown): { rules: string; lessons: string } | null {
+  if (!isRecord(body)) return null;
+  const text = (a: unknown, b: unknown): string | null => (typeof a === "string" ? a : typeof b === "string" ? b : null);
+  const rules = text(body.rules, body.rules_md);
+  const lessons = text(body.lessons, body.lessons_md);
+  const hasField = "rules" in body || "lessons" in body || "rules_md" in body || "lessons_md" in body;
+  if (!hasField) return null;
+  return { rules: rules ?? "", lessons: lessons ?? "" };
+}
