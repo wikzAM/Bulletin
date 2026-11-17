@@ -432,7 +432,8 @@ main {
   color: var(--muted);
 }
 
-table.missions {
+table.missions,
+table.settings {
   width: 100%;
   border-collapse: collapse;
   background: var(--card);
@@ -440,7 +441,9 @@ table.missions {
 }
 
 table.missions th,
-table.missions td {
+table.missions td,
+table.settings th,
+table.settings td {
   text-align: left;
   padding: 0.6rem 0.8rem;
   border-bottom: 1px solid var(--border);
@@ -658,4 +661,12 @@ table.missions td {
   border: 1px solid var(--border);
   font-size: 0.8rem;
   color: var(--muted);
+}
+
+.settings-section {
+  margin-top: 1.5rem;
+}
+
+table.settings code {
+  font-size: 0.95rem;
 }

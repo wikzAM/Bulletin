@@ -8,11 +8,12 @@ import {
   toMissionSummaries,
   toQuestion,
   toQuestions,
+  toSettings,
   toTreasuryInfo,
 } from "./api-adapters";
 import { EVENT_TYPE_LIST, parseEventData } from "./guards";
-import { mockAnswerBriefing, mockApproveMission, mockCreateMission, mockEvents, mockStartBriefing, mockMissions, mockQuestions, mockSummaries, mockTreasury } from "./mock";
-import type { ApproveResult, CreateMissionResponse, MissionDetail, MissionSummary, Question, TreasuryInfo } from "./types";
+import { mockAnswerBriefing, mockApproveMission, mockCreateMission, mockEvents, mockStartBriefing, mockMissions, mockQuestions, mockSettings, mockSummaries, mockTreasury } from "./mock";
+import type { ApproveResult, CreateMissionResponse, MissionDetail, MissionSummary, Question, SettingsInfo, TreasuryInfo } from "./types";
 
 /**
  * The only module that talks to the API (routes in docs/API.md). With NEXT_PUBLIC_API_URL unset,
@@ -54,6 +55,12 @@ export async function getMission(id: string): Promise<MissionDetail | null> {
 export async function getTreasury(id: string): Promise<TreasuryInfo | null> {
   if (usingMock) return mockTreasury[id] ?? null;
   return toTreasuryInfo(await getJson(`/missions/${encodeURIComponent(id)}/treasury`));
+}
+
+/** Null when the server has no GET /config yet. */
+export async function getSettings(): Promise<SettingsInfo | null> {
+  if (usingMock) return toSettings(mockSettings());
+  return toSettings(await getJson("/config"));
 }
 
 export async function listQuestions(): Promise<Question[]> {

@@ -1,6 +1,6 @@
 import { isLane, isRecord, parsePlan } from "./guards";
 import type { InterviewQuestion } from "./interview";
-import type { ApproveRefusal, ApproveResult, CreateMissionResponse, MissionDetail, MissionStatus, MissionSummary, PlannedUnit, Question, TreasuryInfo } from "./types";
+import type { ApproveRefusal, ApproveResult, CreateMissionResponse, MissionDetail, MissionStatus, MissionSummary, PlannedUnit, Question, SettingsInfo, TreasuryInfo } from "./types";
 
 /*
  * Turn API bodies (docs/API.md on codex/warroom-api) into the shapes the pages use. Everything here
@@ -187,4 +187,32 @@ export function toCreateMissionResponse(status: number, body: unknown): CreateMi
     if (str(body.error)) throw new Error(String(body.error));
   }
   throw new Error(`POST /missions failed: ${status}`);
+}
+
+function records(value: unknown): [string, Record<string, unknown>][] {
+  return isRecord(value) ? Object.entries(value).flatMap(([k, v]) => (isRecord(v) ? [[k, v] as [string, Record<string, unknown>]] : [])) : [];
+}
+
+/** GET /config is not documented yet (Codex task 18); reads config/models.json and prices.json shapes. */
+export function toSettings(body: unknown): SettingsInfo | null {
+  if (!isRecord(body)) return null;
+  const models = isRecord(body.models) && (isRecord(body.models.roles) || isRecord(body.models.tiers)) ? body.models : body;
+  const roles = records(models.roles).flatMap(([role, r]) => {
+    const model = str(r.model);
+    return model ? [{ role, model, fallback: str(r.fallback), escalate: str(r.escalate) }] : [];
+  });
+  const tiers = isRecord(models.tiers)
+    ? Object.entries(models.tiers).flatMap(([tier, m]) => (str(m) ? [{ tier, model: m as string }] : []))
+    : [];
+  const priceTable = isRecord(body.prices) ? body.prices : {};
+  const prices = records(priceTable.models).flatMap(([model, p]) => {
+    const input = num(p.input);
+    const output = num(p.output);
+    return input !== null && output !== null ? [{ model, input, output }] : [];
+  });
+  const limits: Record<string, number> = {};
+  if (isRecord(body.limits)) for (const [k, v] of Object.entries(body.limits)) if (num(v) !== null) limits[k] = v as number;
+  const defaultBudgetCents = num(body.default_budget_cents);
+  if (roles.length === 0 && tiers.length === 0 && prices.length === 0 && Object.keys(limits).length === 0 && defaultBudgetCents === null) return null;
+  return { roles, tiers, prices, pricesAsOf: str(priceTable.as_of), limits, defaultBudgetCents };
 }

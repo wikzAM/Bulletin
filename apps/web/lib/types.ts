@@ -63,3 +63,13 @@ export interface MissionDetail extends MissionSummary {
   repo: string;
   units: PlannedUnit[];
 }
+
+/** What GET /config reports for the settings page: models per job, prices and limits. No secrets. */
+export interface SettingsInfo {
+  roles: { role: string; model: string; fallback: string | null; escalate: string | null }[];
+  tiers: { tier: string; model: string }[];
+  prices: { model: string; input: number; output: number }[];
+  pricesAsOf: string | null;
+  limits: Record<string, number>;
+  defaultBudgetCents: number | null;
+}

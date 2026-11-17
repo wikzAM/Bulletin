@@ -1,4 +1,6 @@
 import type { BulletinEvent, EventType } from "@bulletin/core";
+import models from "../../../config/models.json";
+import prices from "../../../config/prices.json";
 import type { BriefingReply } from "./api-adapters";
 import { briefingFromGoal, briefingGoal } from "./interview";
 import type { ApproveResult, CreateMissionResponse, MissionDetail, MissionSummary, Question, TreasuryInfo } from "./types";
@@ -275,3 +277,13 @@ export const mockEvents: Record<string, BulletinEvent[]> = {
     ["mission.finished", null, { shipped: 1, held: 0, failed: 0 }],
   ]),
 };
+
+/** A guess at the GET /config body. Model names and prices come from config/, never from code. */
+export function mockSettings(): unknown {
+  return {
+    models,
+    prices,
+    limits: { maxUnits: 12, maxAttempts: 3, parallel: 4, maxQuestionsPerAttempt: 10, maxDiffLines: 400 },
+    default_budget_cents: 500,
+  };
+}
