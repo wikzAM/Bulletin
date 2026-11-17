@@ -99,3 +99,9 @@
 - recommendation: (a), or (b) if the engine already differs; either is a small change on the web side.
 - working default: when `POST /briefings` returns 404/405 the page skips the questions and opens the review step with the Briefing template filled from the goal, so `/new` works against today's API.
 - status: open
+## [2026-11-17] web: questions need `source`, `briefing_ref` and the answerer's verdict
+- question: Spec section 9 says a question reaches a person only after the automatic answerer replied SILENT or found a contradiction, and auto-answers cite a Briefing section. `GET /questions` returns none of that yet. Can the question objects carry `source` (`cache|briefing|human`), `briefing_ref`, and `auto_result` (`"silent"|"contradiction"|null`, the answerer's verdict before the handover)?
+- options: (a) add the three fields to the question objects; (b) keep them only in events and let the web rebuild them from the stream
+- recommendation: (a). The board is a plain list, not a stream view.
+- working default: the web reads them when present (also `answerer_result` for the verdict, case-insensitive); without them an open question shows "Needs an answer" and an answered one "Answered by a person". Mock data shows both states.
+- status: open
