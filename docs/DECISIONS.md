@@ -75,3 +75,12 @@ Needed for the Managed Agents runner adapter (apps/api/src/managed-client.ts). I
   It checks `lib/api.ts` against the real routes inside `pnpm test`; a workspace dependency on `@bulletin/api` would change the locked lockfile, and Node has no EventSource.
 - **`agentRules: false` in `apps/web/next.config.ts`.**
   `next dev` otherwise writes its own `apps/web/AGENTS.md`, which would sit beside and contradict the repo's agent rules.
+
+## web: guided /new flow (2026-11-17)
+
+- **The interview is a pure reducer (`apps/web/lib/interview.ts`) and the page only wires it to the API.**
+  Steps, back/skip, follow-up questions and the 10-question cap (spec F1) are tested without rendering; the page reuses the reducer to compute the answers it sends.
+- **No Briefing routes means "start from the goal", not an error.**
+  A 404/405 from `POST /briefings` opens the review step with the spec's Briefing template (section 8) filled from the goal, so the page works before and after Codex task 11 lands.
+- **The plan request sends the reviewed Briefing as `goal` on `POST /missions`.**
+  The route's schema is strict, so a new field would be rejected; `docs/API.md` already says the planner receives the goal "as `briefing`".
