@@ -28,3 +28,4 @@
 05:16 | cursor | 8 lib/api.ts tested against real apps/api routes in-process (task 6 stays ticked: this passes) | cursor/web-shell@bea7ffa | verify green (308 tests), web build green
 05:20 | cursor | 9 per-task try history and send-back packets | cursor/web-shell@ae19f83 | verify green, web build green
 05:22 | cursor | 10 light and dark themes | cursor/web-shell@10a8f14 | verify green, web build green
+05:23 | cursor | 11 apps/web/README.md | cursor/web-shell@d948ee6 | verify green (317 tests)

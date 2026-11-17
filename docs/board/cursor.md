@@ -9,4 +9,4 @@
 - [x] 8. (added by coordinator) Once docs/API.md is on main (it is now): finish task 6 end to end. Run the real API (`pnpm --filter @bulletin/api exec tsx src/serve.ts` once Codex lands it; until then boot the Fastify server from apps/api/src/server.ts in a test) and test lib/api.ts adapters against real responses. Tick task 6 only when that passes.
 - [x] 9. Mission page: per-unit attempt history and send-back packets (what the pass rejected and why), using events already in the stream (pass.red payloads).
 - [x] 10. Light and dark themes through CSS variables, respecting prefers-color-scheme; no new dependencies.
-- [ ] 11. apps/web/README.md: how to run against mock data and against the real API.
+- [x] 11. apps/web/README.md: how to run against mock data and against the real API.
