@@ -65,3 +65,4 @@
 07:24 | cursor | 18 /spend: per-project spend vs budget, 80% warning, totals (live test against the treasury route) | cursor/web-shell@dafb20c | verify green (412 tests), web build green
 07:27 | cursor | 19 review: build has no warnings; root loading/error/not-found cover every route; empty states checked, added one to the task board; unused answersPayload + back action flagged on BULLETIN (tests protect them) | cursor/web-shell@f3e8ac5 | verify green (413 tests), web build green
 07:58 | coordinator | tick 4: merged codex (e2e API test, stop, runner choice, /config) and cursor (squashed: approve, settings, spend, interview); main 422 tests green; queues refilled (codex 19-22, cursor 20-23)
+07:51 | cursor | 17 follow-up: /settings on the documented GET /config (lanes, priced models, budget + per-task allowance; live test) | cursor/web-shell@5a5dc11 | verify green (424 tests), web build green
