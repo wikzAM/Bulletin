@@ -287,3 +287,11 @@ export function mockSettings(): unknown {
     default_budget_cents: 500,
   };
 }
+/** Spend for one mock project: its ledger.charged costs and its mock budget. */
+export function mockSpend(id: string): { spent_cents: number; budget_cents: number | null } | null {
+  if (!mockMissions.some((m) => m.id === id)) return null;
+  const spent = (mockEvents[id] ?? [])
+    .filter((e) => e.type === "ledger.charged")
+    .reduce((sum, e) => sum + (typeof e.payload.cost_cents === "number" ? e.payload.cost_cents : 0), 0);
+  return { spent_cents: spent, budget_cents: mockTreasury[id]?.budget_cents ?? null };
+}

@@ -152,6 +152,12 @@ describe("lib/api.ts against the real API", () => {
     expect(await api.getTreasury("other")).toBeNull();
   });
 
+  it("totals spend per project from the missions and treasury routes", async () => {
+    const spend = await api.listProjectSpend();
+    expect(spend.find((p) => p.id === M)).toMatchObject({ status: "running", spent_cents: 17.5, budget_cents: 20 });
+    expect(spend.find((p) => p.id === "other")).toMatchObject({ spent_cents: 0, budget_cents: null });
+  });
+
   it("lists and answers a question", async () => {
     const created = await app.inject({ method: "POST", url: "/questions", payload: { mission_id: M, unit_id: "store", body: "Include a time?" } });
     expect(created.statusCode).toBe(201);

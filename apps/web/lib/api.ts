@@ -9,10 +9,12 @@ import {
   toQuestion,
   toQuestions,
   toSettings,
+  toSpendInfo,
   toTreasuryInfo,
 } from "./api-adapters";
 import { EVENT_TYPE_LIST, parseEventData } from "./guards";
-import { mockAnswerBriefing, mockApproveMission, mockCreateMission, mockEvents, mockStartBriefing, mockMissions, mockQuestions, mockSettings, mockSummaries, mockTreasury } from "./mock";
+import { mockAnswerBriefing, mockApproveMission, mockCreateMission, mockEvents, mockStartBriefing, mockMissions, mockQuestions, mockSettings, mockSpend, mockSummaries, mockTreasury } from "./mock";
+import type { ProjectSpend } from "./spend";
 import type { ApproveResult, CreateMissionResponse, MissionDetail, MissionSummary, Question, SettingsInfo, TreasuryInfo } from "./types";
 
 /**
@@ -55,6 +57,15 @@ export async function getMission(id: string): Promise<MissionDetail | null> {
 export async function getTreasury(id: string): Promise<TreasuryInfo | null> {
   if (usingMock) return mockTreasury[id] ?? null;
   return toTreasuryInfo(await getJson(`/missions/${encodeURIComponent(id)}/treasury`));
+}
+
+/** Every project with its total spend and budget, from GET /missions and each treasury route. */
+export async function listProjectSpend(): Promise<ProjectSpend[]> {
+  const missions = await listMissions();
+  const spend = await Promise.all(
+    missions.map(async (m) => (usingMock ? mockSpend(m.id) : toSpendInfo(await getJson(`/missions/${encodeURIComponent(m.id)}/treasury`)))),
+  );
+  return missions.map((m, i) => ({ id: m.id, goal: m.goal, status: m.status, spent_cents: spend[i]?.spent_cents ?? 0, budget_cents: spend[i]?.budget_cents ?? null }));
 }
 
 /** Null when the server has no GET /config yet. */

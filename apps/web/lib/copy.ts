@@ -7,7 +7,7 @@ import type { Lane, UnitStatus } from "@bulletin/core";
 export const copy = {
   appName: "Bulletin",
   tagline: "Turn a goal into a plan, and a plan into checked work.",
-  nav: { projects: "Projects", questions: "Questions", newProject: "New project", demo: "Demo", settings: "Settings", label: "Main" },
+  nav: { projects: "Projects", questions: "Questions", newProject: "New project", demo: "Demo", spend: "Spending", settings: "Settings", label: "Main" },
   demo: {
     title: "Demo",
     intro: "Sample projects in each state, built from fixed data. Nothing here talks to the server.",
@@ -186,6 +186,20 @@ export const copy = {
       briefingLong: (max: number) => `Keep the requirements under ${max} characters.`,
       briefingGoal: 'Keep a "## Goal" section in the requirements.',
     },
+  },
+  spend: {
+    title: "Spending",
+    intro: "What each project has spent against its budget. Projects past 80% of their budget are listed first.",
+    empty: "No projects yet, so nothing has been spent.",
+    total: (spent: string) => `${spent} spent in total`,
+    totalOf: (spent: string, budget: string) => `${spent} spent of ${budget} budgeted`,
+    attention: (n: number) => (n === 1 ? "1 project is near or over its budget." : `${n} projects are near or over their budget.`),
+    unbudgeted: (n: number) => (n === 1 ? "1 project has no budget set." : `${n} projects have no budget set.`),
+    project: "Project",
+    spent: "Spent",
+    budget: "Budget",
+    used: "Used",
+    noBudget: "Not set",
   },
   settings: {
     title: "Settings",

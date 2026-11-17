@@ -216,3 +216,11 @@ export function toSettings(body: unknown): SettingsInfo | null {
   if (roles.length === 0 && tiers.length === 0 && prices.length === 0 && Object.keys(limits).length === 0 && defaultBudgetCents === null) return null;
   return { roles, tiers, prices, pricesAsOf: str(priceTable.as_of), limits, defaultBudgetCents };
 }
+/** GET /missions/:id/treasury: total spend (cost_cents) and the budget, which may be null. */
+export function toSpendInfo(body: unknown): { spent_cents: number; budget_cents: number | null } | null {
+  if (!isRecord(body)) return null;
+  const spent = num(body.cost_cents) ?? num(body.spent_cents);
+  const budget = num(body.budget_cents);
+  if (spent === null && budget === null) return null;
+  return { spent_cents: spent ?? 0, budget_cents: budget };
+}
