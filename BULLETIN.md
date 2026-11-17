@@ -120,7 +120,7 @@
 - question: what body will GET /config (codex task 18) return? /settings guesses
   `{models:{roles,tiers}, prices:{as_of,models}, limits:{maxUnits,...}, default_budget_cents}`.
   If the real shape differs, only toSettings in apps/web/lib/api-adapters.ts needs to change.
-- status: open.
+- status: resolved (2026-11-17). docs/API.md now documents GET /config; /settings follows it (5a5dc11) and a live test reads it from buildServer.
 ## web: dead code kept because tests cover it (cursor, 2026-11-17)
 
 - question: may cursor delete `answersPayload` and the `back` action in apps/web/lib/interview.ts, together

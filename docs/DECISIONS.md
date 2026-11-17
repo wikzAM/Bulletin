@@ -101,6 +101,8 @@ Needed for the Managed Agents runner adapter (apps/api/src/managed-client.ts). I
   level and skips anything it cannot read. A 404 shows "settings not shared yet".
 - The mock imports config/*.json instead of copying model names, so model ids stay out of code.
 - Limits the copy has no label for are left out rather than shown under a raw key.
+- Update: GET /config is now documented (roles, tiers, lanes, priced_models, limits). /settings follows it: priced model
+  names instead of a price table, the default file rules, and the budget and per-task allowance as spend limits.
 ## web: /spend (2026-11-17)
 
 - Totals come from GET /missions plus one GET /missions/:id/treasury per project (cost_cents and budget_cents).
