@@ -6,3 +6,4 @@
 03:38 | cursor | 5 new project page /new | cursor/web-shell@c55cef1 | verify green (234 tests), web build green
 03:41 | cursor | 7 a11y, responsive, loading/error/empty states | cursor/web-shell@10a43fe | verify green (239 tests), web build green
 03:41 | cursor | 6 real API switch | blocked: docs/API.md not on main yet | -
+03:45 | cursor | 6 prep: adapters for codex/warroom-api docs/API.md (not ticked until API.md is on main) | cursor/web-shell@44a2f15 | verify green (259 tests), web build green
