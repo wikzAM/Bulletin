@@ -46,7 +46,12 @@
 05:22 | cursor | 10 light and dark themes | cursor/web-shell@10a8f14 | verify green, web build green
 05:23 | cursor | 11 apps/web/README.md | cursor/web-shell@d948ee6 | verify green (317 tests)
 05:55 | coordinator | tick 2: merged codex (JSONL store, serve.ts) and cursor (squashed: real-API tests, attempt history, themes); main verify 324 tests green; queues refilled (codex 11-14, cursor 12-15)
+2026-11-17 06:02 EST | Codex | 11. JSONL-backed Briefing interview | codex/warroom-api@a92ce08 | verify green (327 tests)
+2026-11-17 06:06 EST | Codex | 12. Briefing-backed auto-answer | codex/warroom-api@4862cb0 | verify green (333 tests)
+2026-11-17 06:09 EST | Codex | 13. Mission approval cost guard | codex/warroom-api@7f49b30 | verify green (337 tests)
+2026-11-17 06:11 EST | Codex | 14. API errors and route contract | codex/warroom-api@5cf835f | verify green (337 tests)
 06:13 | cursor | 12 guided /new flow (Briefing routes assumed, 404 falls back to goal-only review; see BULLETIN) | cursor/web-shell@bf0e3b7 | verify green (343 tests), web build green
 06:16 | cursor | 13 question board: who answered + tried-automatically state (API fields asked on BULLETIN) | cursor/web-shell@6471a35 | verify green (348 tests), web build green
 06:20 | cursor | 14 demo fixtures (5 states) + /demo route, view split from live stream | cursor/web-shell@bcbaa0c | verify green (357 tests), web build green
 06:23 | cursor | 15 copy pass (no merge/lane/stage jargon) + plain-language test reading forbidden-ui-terms from DECISIONS.md | cursor/web-shell@d5f3897 | verify green (363 tests), web build green; queue empty
+07:05 | coordinator | tick 3: merged codex (Briefing interview, Answerer, cost guard, error docs) and cursor (squashed: guided /new, answerer states, /demo, copy checks); main 376 tests; claude: engine abort signal + runners.ts (377 tests); queues refilled
