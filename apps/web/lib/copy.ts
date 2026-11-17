@@ -24,10 +24,12 @@ export const copy = {
     stage: "Stage",
     attempts: "Tries",
     spent: "Spent",
-    lastReason: "Last check",
+    lastReason: "Last problem",
     connection: { connecting: "Connecting", live: "Live", reconnecting: "Reconnecting" },
     notFound: "That project does not exist.",
     finished: "Finished",
+    batch: (n: number) => `Batch ${n}`,
+    unplanned: "Not in the plan",
   },
   missionStatus: {
     interview: "Gathering requirements",

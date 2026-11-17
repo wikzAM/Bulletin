@@ -1,4 +1,5 @@
-import { LANES, type BulletinEvent, type EventType, type Lane, type UnitStatus } from "@bulletin/core";
+import type { BulletinEvent, EventType, Lane, UnitStatus } from "@bulletin/core";
+import { isLane } from "./guards";
 import type { PlannedUnit } from "./types";
 
 /** What one task card shows. Built only from the plan and the event log. */
@@ -65,10 +66,6 @@ function num(value: unknown): number | null {
 
 function str(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
-}
-
-function isLane(value: unknown): value is Lane {
-  return (LANES as readonly unknown[]).includes(value);
 }
 
 function updateUnit(prev: UnitCard, event: BulletinEvent): UnitCard {

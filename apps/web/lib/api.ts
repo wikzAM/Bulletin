@@ -1,4 +1,5 @@
-import { BulletinEventSchema, type BulletinEvent } from "@bulletin/core";
+import type { BulletinEvent } from "@bulletin/core";
+import { parseEvent } from "./guards";
 import { mockEvents, mockMissions, mockSummaries } from "./mock";
 import type { MissionDetail, MissionSummary } from "./types";
 
@@ -68,8 +69,8 @@ export function subscribeEvents(missionId: string, sub: EventSubscription): () =
       } catch {
         return;
       }
-      const parsed = BulletinEventSchema.safeParse(data);
-      if (parsed.success) deliver(parsed.data);
+      const event = parseEvent(data);
+      if (event) deliver(event);
     };
     source.onerror = () => {
       source?.close();
