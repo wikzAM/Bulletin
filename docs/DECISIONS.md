@@ -109,3 +109,11 @@ Needed for the Managed Agents runner adapter (apps/api/src/managed-client.ts). I
   No new route is needed; one request per project is fine at the scale the spec describes.
 - The warning and over-budget rule lives in one place (budgetLevel in lib/treasury.ts), so the project page
   and /spend cannot disagree. Projects without a budget are counted separately, not added to the total budget.
+## web: held tasks panel (2026-11-17)
+
+- "Held for your OK" lists tasks the engine held (unit.held / decision.opened with kind closed_lane_merge or
+  gated_retry). Question decisions stay on /questions.
+- The reducer stores the decision on the task card, and the choice from decision.resolved `payload.choice`.
+  Decision events for tasks the plan does not list are ignored, so they never create stray cards.
+- Approving says plainly that the choice is saved but held tasks are not added automatically yet, matching
+  Codex task 21 ("recording only").

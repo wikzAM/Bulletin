@@ -128,3 +128,11 @@
   (pendingAnswer) and has no Back button, so nothing in the app uses them. The rules forbid deleting
   tests without a decision, so they stay until someone says yes.
 - status: open.
+## web: decisions route details (cursor, 2026-11-17)
+
+- question: for Codex task 21, the web assumes POST /missions/:id/decisions/:unit/resolve takes `{choice}`
+  and returns 2xx; 404 for an unknown mission or decision; 409 when already decided; and decision.resolved
+  carries `payload.choice`. If any of these differ, only toResolveResult (apps/web/lib/api-adapters.ts) and the
+  decision.resolved case in apps/web/lib/war-table.ts need to change. GET /missions/:id/decisions is not used:
+  the page already has the stream.
+- status: open.
