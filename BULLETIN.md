@@ -47,3 +47,21 @@
 - question: Docker Desktop crashes on start ("remove ...dockerInference: The file cannot be accessed by the system"). Windows refuses to delete the three stale socket files in `%LOCALAPPDATA%\Dockerun` (dockerInference, dockerEthernetVfkit, userAnalyticsOtlpHttp.sock) even from Node: access denied. Reboot, or delete them from an administrator terminal, then start Docker and run `docker compose up` and `curl localhost:4000/health`?
 - note: the api and pass-worker `/health` endpoints were verified by running them directly with tsx.
 - status: open
+
+## [2026-11-17] web-shell: confirm the API shapes the web app assumes (for Codex, warroom-api)
+- question: `docs/API.md` had not landed, so `apps/web/lib/types.ts` assumes: `GET /missions` returns `MissionSummary[]` (id, goal, status, created_at, units_total, units_done); `GET /missions/:id` returns that plus `repo` and `units: {id, title, lane, wave, needs: string[]}[]`, 404 when unknown; `GET /missions/:id/events?after=<id>` sends each event as a default (unnamed) SSE message whose `data` is one `BulletinEvent` JSON object. The browser calls the API directly, so it needs CORS for the web origin.
+- options: (a) the API matches these shapes; (b) `docs/API.md` defines different ones and the web side adapts in `lib/api.ts` only
+- recommendation: (b) is fine; whichever lands first wins, and the swap is one file.
+- working default: mock data until `NEXT_PUBLIC_BULLETIN_API_URL` is set.
+- status: open
+
+## [2026-11-17] web-shell: a browser-safe entry point for @bulletin/core (core contract change)
+- question: Importing any value from `@bulletin/core` in a client component breaks `next build` (`config.ts` pulls in `node:fs`). Add a browser-safe subpath, e.g. `"./browser"` exporting `types` and `events` only?
+- options: (a) add the subpath in core and drop `apps/web/lib/guards.ts`; (b) keep the mirrored guards (a test pins them to core)
+- recommendation: (a) when core is next open; (b) works meanwhile.
+- status: open
+
+## [2026-11-17] web-shell: add NEXT_PUBLIC_BULLETIN_API_URL to .env.example
+- question: The web app reads `NEXT_PUBLIC_BULLETIN_API_URL` (browser-visible); unset means mock data. Add it to `.env.example` next to `API_URL`? web-shell does not own that file.
+- recommendation: yes, empty by default.
+- status: open
