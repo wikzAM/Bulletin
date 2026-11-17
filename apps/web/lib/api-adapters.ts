@@ -101,7 +101,7 @@ export function toQuestion(q: unknown): Question | null {
     answer: str(q.answer),
     source,
     briefing_ref: str(q.briefing_ref),
-    auto_result: autoResult(q.auto_result ?? q.answerer_result),
+    auto_result: autoResult(q.auto_result ?? q.answerer_result) ?? (q.auto_answer_tried === true && status === "open" ? "silent" : null),
     created_at: str(q.created_at) ?? "",
     answered_at: str(q.answered_at),
   };

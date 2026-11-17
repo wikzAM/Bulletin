@@ -102,6 +102,8 @@ describe("questions", () => {
     expect(toQuestion({ ...raw, auto_result: "SILENT" })?.auto_result).toBe("silent");
     expect(toQuestion({ ...raw, answerer_result: "contradiction" })?.auto_result).toBe("contradiction");
     expect(toQuestion({ ...raw, auto_result: "maybe" })?.auto_result).toBeNull();
+    expect(toQuestion({ ...raw, auto_answer_tried: true })?.auto_result).toBe("silent");
+    expect(toQuestion({ ...raw, auto_answer_tried: false })?.auto_result).toBeNull();
   });
 
   it("treats an answered question with no source as answered by a person", () => {
