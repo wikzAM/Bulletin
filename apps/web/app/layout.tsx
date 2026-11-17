@@ -13,8 +13,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <header className="shell-header">
-          <Link href="/">{copy.appName}</Link>
-          <span>{copy.tagline}</span>
+          <Link href="/" className="brand">
+            {copy.appName}
+          </Link>
+          <span className="tagline">{copy.tagline}</span>
+          <nav aria-label={copy.nav.label} className="shell-nav">
+            <Link href="/">{copy.nav.projects}</Link>
+            <Link href="/questions">{copy.nav.questions}</Link>
+          </nav>
         </header>
         {children}
       </body>

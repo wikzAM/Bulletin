@@ -1,5 +1,5 @@
 import type { BulletinEvent, EventType } from "@bulletin/core";
-import type { MissionDetail, MissionSummary, TreasuryInfo } from "./types";
+import type { MissionDetail, MissionSummary, Question, TreasuryInfo } from "./types";
 
 const TODO_ID = "m-todo";
 const NOTES_ID = "m-notes";
@@ -42,6 +42,57 @@ export function mockSummaries(): MissionSummary[] {
     units_done,
   }));
 }
+
+export const mockQuestions: Question[] = [
+  {
+    id: "q1",
+    mission_id: TODO_ID,
+    unit_id: "u3",
+    body: "Should an item due today count as overdue, or only items due before today?",
+    status: "open",
+    answer: null,
+    source: null,
+    briefing_ref: null,
+    created_at: "2026-11-16T14:03:10.000Z",
+    answered_at: null,
+  },
+  {
+    id: "q2",
+    mission_id: TODO_ID,
+    unit_id: "u4",
+    body: "Can the migration drop the unused `legacy_due` column, or must it stay?",
+    status: "open",
+    answer: null,
+    source: null,
+    briefing_ref: null,
+    created_at: "2026-11-16T14:04:00.000Z",
+    answered_at: null,
+  },
+  {
+    id: "q3",
+    mission_id: TODO_ID,
+    unit_id: "u1",
+    body: "Should due dates include a time?",
+    status: "answered",
+    answer: "Dates only, no time of day.",
+    source: "briefing",
+    briefing_ref: "Features",
+    created_at: "2026-11-16T14:01:00.000Z",
+    answered_at: "2026-11-16T14:01:07.000Z",
+  },
+  {
+    id: "q4",
+    mission_id: NOTES_ID,
+    unit_id: "u1",
+    body: "Which markdown flavour should the preview follow?",
+    status: "answered",
+    answer: "GitHub-flavoured markdown.",
+    source: "human",
+    briefing_ref: null,
+    created_at: "2026-11-15T09:40:00.000Z",
+    answered_at: "2026-11-15T10:02:00.000Z",
+  },
+];
 
 /** The todo budget is small on purpose so the mock run crosses the 80% warning. */
 export const mockTreasury: Record<string, TreasuryInfo> = {

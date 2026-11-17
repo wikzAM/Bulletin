@@ -1,7 +1,7 @@
 import type { BulletinEvent } from "@bulletin/core";
 import { parseEvent } from "./guards";
-import { mockEvents, mockMissions, mockSummaries, mockTreasury } from "./mock";
-import type { MissionDetail, MissionSummary, TreasuryInfo } from "./types";
+import { mockEvents, mockMissions, mockQuestions, mockSummaries, mockTreasury } from "./mock";
+import type { MissionDetail, MissionSummary, Question, TreasuryInfo } from "./types";
 
 /**
  * The only module that talks to the API. With NEXT_PUBLIC_API_URL unset, it serves
@@ -34,6 +34,28 @@ export async function getMission(id: string): Promise<MissionDetail | null> {
 export async function getTreasury(id: string): Promise<TreasuryInfo | null> {
   if (usingMock) return mockTreasury[id] ?? null;
   return getJson<TreasuryInfo>(`/missions/${encodeURIComponent(id)}/treasury`);
+}
+
+export async function listQuestions(): Promise<Question[]> {
+  if (usingMock) return mockQuestions.map((q) => ({ ...q }));
+  return (await getJson<Question[]>("/questions")) ?? [];
+}
+
+/** Answer a question as a person. Mock mode answers in memory, in whichever runtime calls it. */
+export async function answerQuestion(id: string, answer: string): Promise<Question> {
+  if (usingMock) {
+    const q = mockQuestions.find((m) => m.id === id);
+    if (!q) throw new Error(`unknown question ${id}`);
+    Object.assign(q, { status: "answered", answer, source: "human", answered_at: new Date().toISOString() });
+    return { ...q };
+  }
+  const res = await fetch(`${API_URL}/questions/${encodeURIComponent(id)}/answer`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ answer }),
+  });
+  if (!res.ok) throw new Error(`POST /questions/${id}/answer failed: ${res.status}`);
+  return (await res.json()) as Question;
 }
 
 export type ConnectionState = "connecting" | "live" | "reconnecting";

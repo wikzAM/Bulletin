@@ -29,6 +29,21 @@ export interface TreasuryInfo {
   budget_cents: number;
 }
 
+/** A station question on the board (GET /questions, POST /questions/:id/answer). */
+export interface Question {
+  id: string;
+  mission_id: string;
+  unit_id: string | null;
+  body: string;
+  status: "open" | "answered";
+  answer: string | null;
+  /** Who answered: the answer cache, the Briefing, or a person. Null while open. */
+  source: "cache" | "briefing" | "human" | null;
+  briefing_ref: string | null;
+  created_at: string;
+  answered_at: string | null;
+}
+
 export interface MissionDetail extends MissionSummary {
   repo: string;
   units: PlannedUnit[];
