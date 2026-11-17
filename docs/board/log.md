@@ -77,3 +77,4 @@
 08:09 | cursor | 23 stopped/interrupted endings (reducer, list statuses, card labels, demo scenarios) + Stop button now that /stop is documented | cursor/web-shell@86fbf31 | verify green (467 tests), web build green; queue empty
 08:11 | cursor | 23 follow-up: unfinished try after a stop reads 'Did not finish' in the history | cursor/web-shell@f234ed9 | verify green (468 tests), web build green
 08:55 | coordinator | tick 5: merged codex (restart recovery, decisions, rules, fallback) and cursor (squashed: decisions panel, rules page, plan graph, stopped states); main 477 tests; claude: engine budget.paused hard cap + CLI --budget; queues refilled (codex 23-24, cursor 24-25)
+08:54 | cursor | 20/21 follow-up: decisions and rules on the documented routes (live tests; no integration branch yet and resolution-in-progress have their own messages) | cursor/web-shell@24e771e | verify green (479 tests), web build green
