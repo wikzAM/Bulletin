@@ -94,3 +94,10 @@ Needed for the Managed Agents runner adapter (apps/api/src/managed-client.ts). I
   Exception: the Briefing document itself keeps the spec's `# Briefing:` heading (section 8), because it is the file the planner reads and the user edits as text.- **`/new` follows the API's one-question-at-a-time interview and drops Back.**
   Each answer is posted as it is given and the server writes the next question from it, so an earlier answer cannot be changed locally. The plan request sends `briefing_id` when the reviewed text is unchanged and the edited text as `goal` otherwise, because a `briefing_id` plan reads the stored Briefing and would ignore edits.- **Approve lives on the project page while it is in planning; Stop is not built yet.**
   `docs/API.md` documents `POST /missions/:id/approve` but no stop route, and the board says to hide Stop until it is listed. The approve refusals map to reasons in `toApproveResult`, and the over-budget numbers become one sentence ("estimated to cost at least…, that is … more than the … budget").
+## web: /settings before GET /config is documented (2026-11-17)
+
+- The page reads a guessed body: `{models:{roles,tiers}, prices:{as_of,models}, limits, default_budget_cents}`,
+  the shapes of config/models.json and config/prices.json. The adapter also accepts roles and tiers at the top
+  level and skips anything it cannot read. A 404 shows "settings not shared yet".
+- The mock imports config/*.json instead of copying model names, so model ids stay out of code.
+- Limits the copy has no label for are left out rather than shown under a raw key.

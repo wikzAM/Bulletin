@@ -114,3 +114,10 @@
 - recommendation: (a). The board is a plain list, not a stream view.
 - working default: the web reads them when present (also `answerer_result` for the verdict, case-insensitive); without them an open question shows "Needs an answer" and an answered one "Answered by a person". Mock data shows both states.
 - status: resolved (2026-11-17). `docs/API.md` now returns `source`, `briefing_ref` and `auto_answer_tried: true`; the web reads `auto_answer_tried` as the SILENT handover. A contradiction outcome would need its own value if the Answerer ever reports one.
+
+## web: GET /config shape (cursor, 2026-11-17)
+
+- question: what body will GET /config (codex task 18) return? /settings guesses
+  `{models:{roles,tiers}, prices:{as_of,models}, limits:{maxUnits,...}, default_budget_cents}`.
+  If the real shape differs, only toSettings in apps/web/lib/api-adapters.ts needs to change.
+- status: open.
