@@ -744,3 +744,42 @@ ul.lesson-list li {
 ul.lesson-list li:first-child {
   border-top: 1px solid var(--border);
 }
+
+.plan-graph {
+  margin-bottom: 1.5rem;
+}
+
+.plan-graph summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.plan-graph-scroll {
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+
+.plan-graph-node rect {
+  fill: var(--card);
+  stroke: var(--border);
+}
+
+.plan-graph-node text {
+  fill: var(--fg);
+  font-size: 13px;
+}
+
+.plan-graph-edge {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.plan-graph-arrowhead {
+  fill: var(--muted);
+}
+
+.plan-graph-words {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+}

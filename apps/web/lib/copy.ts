@@ -46,6 +46,13 @@ export const copy = {
   missionPage: {
     back: "All projects",
     lessonsLink: "What it has learned",
+    graph: {
+      summary: "How the tasks depend on each other",
+      label: "Tasks drawn left to right in the order they can run. Arrows point from a task to the ones that wait for it.",
+      waitsFor: (task: string, needs: string) => `${task} waits for ${needs}.`,
+      and: " and ",
+      none: "No task waits for another; they can all run at once.",
+    },
     tasks: "Tasks",
     tasksEmpty: "No tasks yet. They show up here once the plan is ready.",
     activity: "Activity",
