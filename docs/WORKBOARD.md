@@ -21,9 +21,9 @@ putting your branch next to it. Merge happens only from the Claude Code session,
   - Mission list and detail project units and ledger totals from core events.
   - SSE replays history, resumes from a cursor, and follows live events.
   - `pnpm run verify` passed with 176 tests.
-- web-shell: queue tasks 1-7 done; task 6 checked end to end against the real API (live SSE, treasury, answering, planning 201 and 422); verify and web build green.
+- web-shell: queue tasks 1-11 done; `lib/api.ts` is tested against the real API routes in-process (task 8); try history, dark theme and `apps/web/README.md` added; verify and web build green.
   - Pages: `/` projects, `/missions/[id]` live task cards by batch plus spending panel and activity feed, `/questions` answer board, `/new` plan request.
   - All fetching is in `apps/web/lib/api.ts`; mock data by default, real routes when `NEXT_PUBLIC_API_URL` is set, mapped by `lib/api-adapters.ts`.
-  - Pure logic is tested (82 web tests): event reducer, treasury, questions, new-project validation, plan batches, adapters, copy rules.
+  - Pure logic is tested (108 web tests): event reducer, treasury, questions, new-project validation, plan batches, adapters, copy rules.
   - Real API mode: set `NEXT_PUBLIC_API_URL` and run the web on port 3000 (the API's CORS origin); unset keeps mock data.
   - Open on BULLETIN.md: optional API fields (goal, titles), a browser-safe core entry, and the env var in `.env.example`.
