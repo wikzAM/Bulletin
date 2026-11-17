@@ -3,6 +3,6 @@
 - [x] 2. Event reducer (events -> unit card state) with vitest tests, failing first. Used by the feed and cards.
 - [x] 3. Treasury panel on the war table: spend per unit, total vs budget, warning state when over 80% (mock now; GET /missions/:id/treasury per docs/API.md once Codex lands it).
 - [x] 4. Question board page "/questions": list, answer form, status chips (mock now; POST /questions/:id/answer later).
-- [ ] 5. New mission page "/new": goal textarea, repo field, shows the returned plan as a unit graph/list with errors if invalid (mock now; POST /missions).
+- [x] 5. New mission page "/new": goal textarea, repo field, shows the returned plan as a unit graph/list with errors if invalid (mock now; POST /missions).
 - [ ] 6. Switch lib/api.ts from mock to real fetch/EventSource behind NEXT_PUBLIC_API_URL, keeping mock as fallback when unset. Only after docs/API.md exists on main (git merge main).
 - [ ] 7. Accessibility and responsive pass, empty/error/loading states for every page, tests for the pure logic.
