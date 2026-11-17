@@ -21,4 +21,4 @@
 - [x] 20. (tick 4) Decisions panel on the project page: list held units with approve/reject (mock first; routes come from Codex task 21, see docs/API.md after the next merge). Plain words: "held for your OK".
 - [x] 21. Rules and lessons page for a project (GET /missions/:id/rules once documented): show what the system has learned, newest first.
 - [x] 22. Dependency graph view of the plan: SVG drawn from units and needs, no new dependencies, with tests for the layout function (columns by wave, no overlapping nodes).
-- [ ] 23. Interrupted and stopped states on the project list and page (mission.finished payload stopped/interrupted), with fixtures and tests.
+- [x] 23. Interrupted and stopped states on the project list and page (mission.finished payload stopped/interrupted), with fixtures and tests.
