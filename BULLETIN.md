@@ -121,3 +121,10 @@
   `{models:{roles,tiers}, prices:{as_of,models}, limits:{maxUnits,...}, default_budget_cents}`.
   If the real shape differs, only toSettings in apps/web/lib/api-adapters.ts needs to change.
 - status: open.
+## web: dead code kept because tests cover it (cursor, 2026-11-17)
+
+- question: may cursor delete `answersPayload` and the `back` action in apps/web/lib/interview.ts, together
+  with their tests in apps/web/test/interview.test.ts? The /new flow now sends one answer at a time
+  (pendingAnswer) and has no Back button, so nothing in the app uses them. The rules forbid deleting
+  tests without a decision, so they stay until someone says yes.
+- status: open.
