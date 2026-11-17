@@ -46,3 +46,4 @@
 05:22 | cursor | 10 light and dark themes | cursor/web-shell@10a8f14 | verify green, web build green
 05:23 | cursor | 11 apps/web/README.md | cursor/web-shell@d948ee6 | verify green (317 tests)
 05:55 | coordinator | tick 2: merged codex (JSONL store, serve.ts) and cursor (squashed: real-API tests, attempt history, themes); main verify 324 tests green; queues refilled (codex 11-14, cursor 12-15)
+06:13 | cursor | 12 guided /new flow (Briefing routes assumed, 404 falls back to goal-only review; see BULLETIN) | cursor/web-shell@bf0e3b7 | verify green (343 tests), web build green
