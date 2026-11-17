@@ -1,8 +1,10 @@
+import { copy } from "../lib/copy";
+
 export default function Home() {
   return (
     <main>
-      <h1>Bulletin</h1>
-      <p>Mission setup, plan review, the war table, the decision inbox and the receipt arrive with milestone M3.</p>
+      <h1>{copy.missionList.title}</h1>
+      <p className="muted">{copy.missionList.empty}</p>
     </main>
   );
 }
