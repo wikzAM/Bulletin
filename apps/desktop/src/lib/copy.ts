@@ -134,6 +134,24 @@ export const copy = {
     newestFirst: "Newest first.",
     task: (title: string) => `Task: ${title}`,
   },
+  receipt: {
+    title: "Receipt",
+    shipped: (n: number) => `${n} shipped`,
+    held: (n: number) => `${n} held`,
+    failed: (n: number) => `${n} failed`,
+    blocked: (n: number) => `${n} blocked`,
+    touches: (n: number) => `${n} touches`,
+    spent: (s: string) => `Spent ${s}`,
+  },
+  drawer: {
+    open: "Open decisions",
+    close: "Close decisions",
+    empty: "Nothing needs your OK right now.",
+  },
+  courier: {
+    toHq: "A question is on its way up",
+    fromHq: "An answer is on its way back",
+  },
   held: {
     title: "Held for your OK",
     intro: "These tasks passed their checks, but need your OK before they become part of the project.",

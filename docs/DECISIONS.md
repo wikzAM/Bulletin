@@ -150,6 +150,9 @@ New UI package `@bulletin/desktop` replaces the Next.js shell over time. Depende
 ## 2026-11-18: React Flow war table (`@xyflow/react`)
 Spec section 13 war table v0 uses React Flow. Added `@xyflow/react` to `@bulletin/desktop`. `toFlowGraph` reuses `layoutGraph` (wave columns); unit nodes show status icon+label+colour with fog until `unit.started`. SVG `PlanGraph` remains as a non-Flow fallback component but the project page renders `PlanFlow`.
 
+## 2026-11-18: war table chrome (drawer, feed, receipt, couriers)
+Desktop project page layout: spending meter top-right, decisions in a sticky right drawer, activity feed along the bottom, receipt after `mission.finished`, and question/answer courier markers that skip CSS animation when `prefers-reduced-motion` is set. Pure helpers live in `lib/war-extras.ts`.
+
 ## 2026-11-18: native desktop bridge dependencies
 
 - Tauri 2 and `tauri-build` provide the Windows desktop shell and IPC bridge.

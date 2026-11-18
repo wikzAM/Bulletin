@@ -21,6 +21,7 @@ import {
   type WarTableState,
 } from "../lib/war-table";
 import { PlanFlow } from "./PlanFlow";
+import { CourierLayer, DecisionDrawer, ReceiptCard } from "./WarExtras";
 
 const t = copy.missionPage;
 const tt = copy.treasury;
@@ -143,24 +144,44 @@ export function WarTable({
 }) {
   const [state, dispatch] = useReducer(applyEvent, units, initialState);
   const [connection, setConnection] = useState<ConnectionState>("connecting");
+  const heldCount = heldForYou(state, {}).length;
+  const [drawerOpen, setDrawerOpen] = useState(heldCount > 0);
 
   useEffect(
     () => subscribeEvents(missionId, { onEvent: (e: BulletinEvent) => dispatch(e), onState: setConnection }),
     [missionId],
   );
 
+  useEffect(() => {
+    if (heldCount > 0) setDrawerOpen(true);
+  }, [heldCount]);
+
   return (
-    <>
-      {canApprove(status, state) && <ApprovePanel missionId={missionId} />}
-      <HeldPanel missionId={missionId} state={state} />
-      {canStop(status, state) && <StopPanel missionId={missionId} />}
-      <WarTableView
-        units={units}
-        state={state}
-        treasury={treasury}
-        badge={state.ending ? t.endings[state.ending] : t.connection[connection]}
-      />
-    </>
+    <div className="war-shell">
+      <div className="war-top">
+        <div className="war-actions">
+          {canApprove(status, state) && <ApprovePanel missionId={missionId} />}
+          {canStop(status, state) && <StopPanel missionId={missionId} />}
+        </div>
+        <div className="war-treasury">
+          <TreasuryPanel summary={summarizeTreasury(state, treasury)} />
+        </div>
+      </div>
+      <div className="war-main">
+        <WarTableView
+          units={units}
+          state={state}
+          treasury={null}
+          badge={state.ending ? t.endings[state.ending] : t.connection[connection]}
+          hideTreasury
+        />
+        <DecisionDrawer open={drawerOpen} onToggle={() => setDrawerOpen((o) => !o)} count={heldCount}>
+          <HeldPanel missionId={missionId} state={state} />
+        </DecisionDrawer>
+      </div>
+      <CourierLayer state={state} />
+      <ReceiptCard state={state} />
+    </div>
   );
 }
 
@@ -327,22 +348,26 @@ export function WarTableView({
   state,
   treasury,
   badge,
+  hideTreasury = false,
 }: {
   units: PlannedUnit[];
   state: WarTableState;
   treasury: TreasuryInfo | null;
   badge: string;
+  hideTreasury?: boolean;
 }) {
   const waves = useMemo(() => groupWaves(state), [state]);
   const titles = useMemo(() => unitTitles(state), [state]);
 
   return (
-    <div className="mission-layout">
-      <section>
+    <div className="mission-layout war-board">
+      <section className="war-board-main">
         <h2>
           {t.tasks} <span className="badge">{badge}</span>
         </h2>
-        <PlanFlow units={units} cards={state.units} />
+        <div className="war-flow-wrap">
+          <PlanFlow units={units} cards={state.units} />
+        </div>
         {waves.length === 0 && <p className="muted">{t.tasksEmpty}</p>}
         <div className="waves">
           {waves.map(([wave, cards]) => (
@@ -357,9 +382,13 @@ export function WarTableView({
           ))}
         </div>
       </section>
-      <section className="side">
-        <TreasuryPanel summary={summarizeTreasury(state, treasury)} />
-        <h2>{t.activity}</h2>
+      {!hideTreasury && (
+        <section className="side">
+          <TreasuryPanel summary={summarizeTreasury(state, treasury)} />
+        </section>
+      )}
+      <section className="war-feed" aria-labelledby="activity-title">
+        <h2 id="activity-title">{t.activity}</h2>
         {state.feed.length === 0 ? (
           <p className="muted">{t.activityEmpty}</p>
         ) : (
@@ -367,7 +396,9 @@ export function WarTableView({
             <ol className="feed">
               {[...state.feed].reverse().map((item) => (
                 <li key={item.id}>
-                  <time dateTime={item.ts} suppressHydrationWarning>{new Date(item.ts).toLocaleTimeString("en-US")}</time>
+                  <time dateTime={item.ts} suppressHydrationWarning>
+                    {new Date(item.ts).toLocaleTimeString("en-US")}
+                  </time>{" "}
                   {describeEvent(item, titles)}
                 </li>
               ))}

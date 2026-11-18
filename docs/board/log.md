@@ -98,4 +98,5 @@
 06:49 | cursor | 1. apps/desktop Vite+React+Tailwind+Router; ported web lib+tests (VITE_API_URL); live api test stays on web; lockfile+DECISIONS; full pnpm test red on serve.test hang (BULLETIN) | cursor/web-shell@ca258f8 | desktop lint/typecheck/test/build green (19 files)
 07:00 | cursor | 2. transport.ts HTTP+SSE and Tauri invoke/listen; detect via __TAURI_INTERNALS__; @tauri-apps/api dynamic import | cursor/web-shell@ae46f51 | desktop tests+build+typecheck green
 07:20 | cursor | 3. port pages to desktop + React Flow war table (@xyflow/react, fog, status labels) | cursor/web-shell@da21c34 | desktop typecheck/build/tests green
+07:53 | cursor | 4. war table extras: couriers, treasury top-right, decision drawer, bottom feed, receipt; prefers-reduced-motion | cursor/web-shell@pending | desktop typecheck/build/tests green (22 files)
 

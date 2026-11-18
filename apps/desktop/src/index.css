@@ -797,3 +797,131 @@ ul.lesson-list li:first-child {
 .stop p {
   margin: 0;
 }
+
+/* War table desktop layout (spec section 13 extras) */
+.war-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  position: relative;
+}
+.war-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+.war-treasury {
+  min-width: 14rem;
+  max-width: 22rem;
+  margin-left: auto;
+}
+.war-main {
+  display: grid;
+  grid-template-columns: 1fr minmax(14rem, 18rem);
+  gap: 1rem;
+  align-items: start;
+}
+.war-board {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.war-feed {
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+  max-height: 12rem;
+  overflow: auto;
+}
+.decision-drawer {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  padding: 0.75rem;
+  position: sticky;
+  top: 0.5rem;
+}
+.decision-drawer .drawer-toggle {
+  width: 100%;
+}
+.receipt {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  background: var(--success-bg, var(--card));
+}
+.receipt ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+}
+.courier-layer {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.courier {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  top: 40%;
+}
+.courier.to-hq {
+  left: 20%;
+  animation: courier-to-hq 1.6s ease-in-out infinite;
+}
+.courier.from-hq {
+  left: 60%;
+  animation: courier-from-hq 1.6s ease-in-out infinite;
+}
+.courier-layer.reduce-motion .courier {
+  animation: none;
+  opacity: 0.85;
+}
+@keyframes courier-to-hq {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-40%);
+  }
+}
+@keyframes courier-from-hq {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(40%);
+  }
+}
+@media (max-width: 900px) {
+  .war-main {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* War table desktop layout (spec §13 extras) */
+.war-shell { display: flex; flex-direction: column; gap: 1rem; position: relative; }
+.war-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; flex-wrap: wrap; }
+.war-treasury { min-width: 14rem; max-width: 22rem; margin-left: auto; }
+.war-main { display: grid; grid-template-columns: 1fr minmax(14rem, 18rem); gap: 1rem; align-items: start; }
+.war-board { display: flex; flex-direction: column; gap: 1rem; }
+.war-feed { border-top: 1px solid var(--border); padding-top: 0.75rem; max-height: 12rem; overflow: auto; }
+.decision-drawer { border: 1px solid var(--border); border-radius: 8px; background: var(--card); padding: 0.75rem; position: sticky; top: 0.5rem; }
+.decision-drawer .drawer-toggle { width: 100%; }
+.receipt { border: 1px solid var(--border); border-radius: 8px; padding: 1rem; background: var(--success-bg, var(--card)); }
+.receipt ul { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+.courier-layer { pointer-events: none; position: absolute; inset: 0; overflow: hidden; }
+.courier { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); top: 40%; }
+.courier.to-hq { left: 20%; animation: courier-to-hq 1.6s ease-in-out infinite; }
+.courier.from-hq { left: 60%; animation: courier-from-hq 1.6s ease-in-out infinite; }
+.courier-layer.reduce-motion .courier { animation: none; opacity: 0.85; }
+@keyframes courier-to-hq { from { transform: translateX(0); } to { transform: translateX(-40%); } }
+@keyframes courier-from-hq { from { transform: translateX(0); } to { transform: translateX(40%); } }
+@media (max-width: 900px) {
+  .war-main { grid-template-columns: 1fr; }
+}
