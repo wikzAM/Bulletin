@@ -100,5 +100,5 @@
 07:20 | cursor | 3. port pages to desktop + React Flow war table (@xyflow/react, fog, status labels) | cursor/web-shell@da21c34 | desktop typecheck/build/tests green
 07:53 | cursor | 4. war table extras: couriers, treasury top-right, decision drawer, bottom feed, receipt; prefers-reduced-motion | cursor/web-shell@5039587 | desktop typecheck/build/tests green (22 files)
 08:00 | cursor | 5. window feel: title bar, shortcuts, window settings store (localStorage mock) | cursor/web-shell@e5dffc6 | desktop tests+typecheck+build green
-08:02 | cursor | 6. mark apps/web README as legacy; desktop is the product UI | cursor/web-shell@pending | docs only
+08:02 | cursor | 6. mark apps/web README as legacy; desktop is the product UI | cursor/web-shell@59ef483 | docs only
 
