@@ -153,6 +153,9 @@ Spec section 13 war table v0 uses React Flow. Added `@xyflow/react` to `@bulleti
 ## 2026-11-18: war table chrome (drawer, feed, receipt, couriers)
 Desktop project page layout: spending meter top-right, decisions in a sticky right drawer, activity feed along the bottom, receipt after `mission.finished`, and question/answer courier markers that skip CSS animation when `prefers-reduced-motion` is set. Pure helpers live in `lib/war-extras.ts`.
 
+## 2026-11-18: desktop window feel
+`lib/window-settings.ts` stores width/height/position behind a small `SettingsStore` (localStorage mock in the browser; Tauri settings command later). Shortcuts: Ctrl/⌘N new project, Ctrl/⌘/ jump field, Esc dismiss. Title bar is a drag-region-ready strip; shell `min-width: 960px` so the UI stays desktop-first.
+
 ## 2026-11-18: native desktop bridge dependencies
 
 - Tauri 2 and `tauri-build` provide the Windows desktop shell and IPC bridge.
