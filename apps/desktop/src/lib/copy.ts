@@ -134,8 +134,20 @@ export const copy = {
     newestFirst: "Newest first.",
     task: (title: string) => `Task: ${title}`,
   },
+  planReview: {
+    title: "Plan review",
+    fare: "Estimated spend",
+    fareHint: "Low end is the estimate; high end allows for retries.",
+    commentLabel: "Ask for one change",
+    commentPlaceholder: "What should change in the plan?",
+    commentSend: "Send revision request",
+    commentUsed: "A revision was already requested for this plan.",
+    commentEmpty: "Write a short note before sending.",
+    lanes: "How each task joins the project",
+  },
   setup: {
     title: "First run",
+
     intro: "Check the machine, pick a repository folder, and choose how model calls are paid for.",
     continue: "Continue",
     providers: {

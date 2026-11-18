@@ -21,7 +21,9 @@ import {
   type WarTableState,
 } from "../lib/war-table";
 import { PlanFlow } from "./PlanFlow";
+import { PlanReview } from "./PlanReview";
 import { CourierLayer, DecisionDrawer, ReceiptCard } from "./WarExtras";
+import { nextRevisionCount } from "../lib/plan-review";
 
 const t = copy.missionPage;
 const tt = copy.treasury;
@@ -146,6 +148,8 @@ export function WarTable({
   const [connection, setConnection] = useState<ConnectionState>("connecting");
   const heldCount = heldForYou(state, {}).length;
   const [drawerOpen, setDrawerOpen] = useState(heldCount > 0);
+  const [revisionsUsed, setRevisionsUsed] = useState(0);
+  const [revising, setRevising] = useState(false);
 
   useEffect(
     () => subscribeEvents(missionId, { onEvent: (e: BulletinEvent) => dispatch(e), onState: setConnection }),
@@ -156,8 +160,28 @@ export function WarTable({
     if (heldCount > 0) setDrawerOpen(true);
   }, [heldCount]);
 
+  const onRevise = async (comment: string) => {
+    setRevising(true);
+    try {
+      // Revision request is recorded locally until a revise route exists; count enforces the one-revision rule.
+      void comment;
+      setRevisionsUsed((n) => nextRevisionCount(n));
+    } finally {
+      setRevising(false);
+    }
+  };
+
   return (
     <div className="war-shell">
+      {canApprove(status, state) && (
+        <PlanReview
+          units={units}
+          estimateCents={treasury?.budget_cents ?? 500}
+          revisionsUsed={revisionsUsed}
+          onRevise={onRevise}
+          revising={revising}
+        />
+      )}
       <div className="war-top">
         <div className="war-actions">
           {canApprove(status, state) && <ApprovePanel missionId={missionId} />}

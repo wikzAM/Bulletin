@@ -162,6 +162,10 @@ Desktop project page layout: spending meter top-right, decisions in a sticky rig
 ## 2026-11-18: first-run setup
 `/setup` collects environment probe results, API provider (Claude Code login / Anthropic key / Bedrock), repo path (Tauri folder pick or text field), and optional `secret_set` via `DesktopBridge`. Keychain names: `ANTHROPIC_API_KEY` and `AWS_BEARER_TOKEN_BEDROCK`. The secret field clears after save and is never logged. Checklist logic lives in `lib/setup.ts`.
 
+## 2026-11-18: plan review (F2)
+`PlanReview` shows the React Flow plan, lane labels, fare range (estimate → 1.8×), and a comment box that may fire once (`canRequestRevision`). Until a revise API exists, the comment only advances the local revision count. Approve stays on the existing Approve panel. Fare helpers live in `lib/plan-review.ts`.
+
+
 
 ## 2026-11-18: native desktop bridge dependencies
 
