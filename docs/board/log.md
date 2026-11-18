@@ -87,4 +87,5 @@
 2026-11-17 10:03 EST | Codex | 28. API and web running guide | codex/warroom-api@3b03c7f | verify green (496 tests)
 10:52 | coordinator | tick 7 (last): merged codex (bearer auth, mission report, list filters, RUNNING.md); main 496 tests green. Cursor idle since 08:54 with uncommitted edits (question on BULLETIN.md); nothing new from it to merge
 23:13 | claude | toolchain installed: Rust 1.100 (msvc) + VS 2022 Build Tools C++; hello-world builds and links. Open a NEW terminal so cargo is on PATH.
+06:49 | cursor | 1. apps/desktop Vite+React+Tailwind+Router; ported web lib+tests (VITE_API_URL); live api test stays on web; lockfile+DECISIONS; full pnpm test red on serve.test hang (BULLETIN) | cursor/web-shell@pending | desktop lint/typecheck/test/build green (19 files)
 
