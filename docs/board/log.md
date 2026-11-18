@@ -88,5 +88,6 @@
 10:52 | coordinator | tick 7 (last): merged codex (bearer auth, mission report, list filters, RUNNING.md); main 496 tests green. Cursor idle since 08:54 with uncommitted edits (question on BULLETIN.md); nothing new from it to merge
 23:13 | claude | toolchain installed: Rust 1.100 (msvc) + VS 2022 Build Tools C++; hello-world builds and links. Open a NEW terminal so cargo is on PATH.
 06:49 | cursor | 1. apps/desktop Vite+React+Tailwind+Router; ported web lib+tests (VITE_API_URL); live api test stays on web; lockfile+DECISIONS; full pnpm test red on serve.test hang (BULLETIN) | cursor/web-shell@ca258f8 | desktop lint/typecheck/test/build green (19 files)
-07:00 | cursor | 2. transport.ts HTTP+SSE and Tauri invoke/listen; detect via __TAURI_INTERNALS__; @tauri-apps/api dynamic import | cursor/web-shell@pending | desktop tests+build+typecheck green
+07:00 | cursor | 2. transport.ts HTTP+SSE and Tauri invoke/listen; detect via __TAURI_INTERNALS__; @tauri-apps/api dynamic import | cursor/web-shell@ae46f51 | desktop tests+build+typecheck green
+07:20 | cursor | 3. port pages to desktop + React Flow war table (@xyflow/react, fog, status labels) | cursor/web-shell@pending | desktop typecheck/build/tests green
 

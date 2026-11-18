@@ -1,7 +1,16 @@
 import { Link, Route, Routes } from "react-router-dom";
 import { copy } from "./lib/copy";
+import { DemoPage } from "./pages/DemoPage";
+import { LessonsPage } from "./pages/LessonsPage";
+import { NewProjectPage } from "./pages/NewProjectPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
+import { ProjectPage } from "./pages/ProjectPage";
+import { ProjectsPage } from "./pages/ProjectsPage";
+import { QuestionsPage } from "./pages/QuestionsPage";
+import { ReportPage } from "./pages/ReportPage";
+import { SettingsPage } from "./pages/SettingsPage";
+import { SpendPage } from "./pages/SpendPage";
 
-/** Shell only for task 1; pages land in later queue tasks. */
 export function App() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
@@ -20,8 +29,16 @@ export function App() {
       </header>
       <main className="px-8 py-6">
         <Routes>
-          <Route path="/" element={<p className="text-[var(--muted)]">Projects list comes next.</p>} />
-          <Route path="*" element={<p className="text-[var(--muted)]">Page not ported yet.</p>} />
+          <Route path="/" element={<ProjectsPage />} />
+          <Route path="/missions/:id" element={<ProjectPage />} />
+          <Route path="/missions/:id/lessons" element={<LessonsPage />} />
+          <Route path="/missions/:id/report" element={<ReportPage />} />
+          <Route path="/questions" element={<QuestionsPage />} />
+          <Route path="/spend" element={<SpendPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/new" element={<NewProjectPage />} />
+          <Route path="/demo" element={<DemoPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
     </div>

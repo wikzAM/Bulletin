@@ -147,3 +147,6 @@ New UI package `@bulletin/desktop` replaces the Next.js shell over time. Depende
 ## 2026-11-18: desktop transport (HTTP + Tauri)
 `apps/desktop/src/lib/transport.ts` is the only place that knows how the UI reaches the engine. `request` + `subscribe` have HTTP (fetch/EventSource via `VITE_API_URL`) and Tauri (`invoke("rpc")` / `listen("bulletin://event")`) implementations; runtime pick is `window.__TAURI_INTERNALS__`. `@tauri-apps/api` is a dependency, loaded with dynamic `import()` so the browser Vite build still works before the Rust host exists.
 
+## 2026-11-18: React Flow war table (`@xyflow/react`)
+Spec section 13 war table v0 uses React Flow. Added `@xyflow/react` to `@bulletin/desktop`. `toFlowGraph` reuses `layoutGraph` (wave columns); unit nodes show status icon+label+colour with fog until `unit.started`. SVG `PlanGraph` remains as a non-Flow fallback component but the project page renders `PlanFlow`.
+
