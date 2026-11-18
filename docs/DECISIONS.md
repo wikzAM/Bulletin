@@ -171,6 +171,10 @@ Desktop project page layout: spending meter top-right, decisions in a sticky rig
 ## 2026-11-18: battle replay (M6)
 `replaySchedule` spaces events across 30s; `ReplayPage` plays with pause/skip/speed and shows a static timeline when `prefers-reduced-motion` is set. Helpers in `lib/replay.ts`.
 
+## 2026-11-18: about / diagnostics
+`/about` shows package version, sidecar health (Tauri `rpc`/`health` or mock), and data folder. `buildDiagnosticsText` never mentions secrets. Helpers in `lib/diagnostics.ts`.
+
+
 
 
 

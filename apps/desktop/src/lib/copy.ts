@@ -134,8 +134,18 @@ export const copy = {
     newestFirst: "Newest first.",
     task: (title: string) => `Task: ${title}`,
   },
+  about: {
+    title: "About",
+    intro: "App version and local diagnostics. Secrets are never included.",
+    version: "Version",
+    sidecar: "Background service",
+    dataFolder: "Data folder",
+    copy: "Copy diagnostics",
+    copied: "Copied to the clipboard.",
+  },
   replay: {
     title: "Replay",
+
     intro: "Watch this project's events compressed into about half a minute.",
     controls: "Replay controls",
     play: "Play",

@@ -2,6 +2,7 @@ import { Link, Route, Routes } from "react-router-dom";
 import { DesktopChrome } from "./components/DesktopChrome";
 import { TitleBar } from "./components/TitleBar";
 import { copy } from "./lib/copy";
+import { AboutPage } from "./pages/AboutPage";
 import { DemoPage } from "./pages/DemoPage";
 import { LessonsPage } from "./pages/LessonsPage";
 import { NewProjectPage } from "./pages/NewProjectPage";
@@ -29,6 +30,7 @@ export function App() {
             <Link to="/setup">First run</Link>
             <Link to="/new">{copy.nav.newProject}</Link>
             <Link to="/demo">{copy.nav.demo}</Link>
+            <Link to="/about">{copy.about.title}</Link>
           </nav>
           <p className="ml-auto hidden text-xs text-[var(--muted)] md:block">
             Ctrl/⌘ N new · Ctrl/⌘ / jump · Esc
@@ -48,7 +50,9 @@ export function App() {
             <Route path="/new" element={<NewProjectPage />} />
             <Route path="/setup" element={<SetupPage />} />
             <Route path="/demo" element={<DemoPage />} />
+            <Route path="/about" element={<AboutPage />} />
             <Route path="*" element={<NotFoundPage />} />
+
           </Routes>
         </main>
       </div>
