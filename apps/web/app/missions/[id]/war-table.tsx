@@ -6,7 +6,7 @@ import { approveMission, resolveDecision, stopMission, subscribeEvents, type Con
 import { approveMessage, canApprove, type ApproveMessage } from "../../../lib/approve";
 import { copy, LANE_LABELS } from "../../../lib/copy";
 import { heldForYou, resolveMessage } from "../../../lib/decisions";
-import { attemptResultLabel, canStop, cardStatus, stopMessage } from "../../../lib/ending";
+import { attemptResultLabel, canStop, cardStatus, pauseNotice, stopMessage } from "../../../lib/ending";
 import { formatCents, formatPercent } from "../../../lib/format";
 import { summarizeTreasury, type TreasurySummary } from "../../../lib/treasury";
 import type { MissionStatus, PlannedUnit, TreasuryInfo } from "../../../lib/types";
@@ -26,7 +26,8 @@ import {
 const t = copy.missionPage;
 const tt = copy.treasury;
 
-function TreasuryPanel({ summary }: { summary: TreasurySummary }) {
+function TreasuryPanel({ summary, state }: { summary: TreasurySummary; state: WarTableState }) {
+  const pause = pauseNotice(state, summary);
   const level = tt.levels[summary.level];
   const pct = summary.ratio === null ? 0 : Math.min(100, Math.round(summary.ratio * 100));
   return (
@@ -55,7 +56,13 @@ function TreasuryPanel({ summary }: { summary: TreasurySummary }) {
         {summary.ratio !== null && ` · ${formatPercent(summary.ratio)}`}
         {summary.remaining_cents !== null && ` · ${tt.remaining(formatCents(summary.remaining_cents))}`}
       </p>
-      {summary.paused && <p role="alert">{tt.paused}</p>}
+      {pause && (
+        <div className="notice warning" role="alert">
+          <strong>{pause.title}</strong>
+          {pause.detail && <p>{pause.detail}</p>}
+          <p>{pause.explain}</p>
+        </div>
+      )}
       <h3>{tt.perTask}</h3>
       {summary.units.length === 0 ? (
         <p className="muted">{tt.none}</p>
@@ -343,7 +350,7 @@ export function WarTableView({ state, treasury, badge }: { state: WarTableState;
         </div>
       </section>
       <section className="side">
-        <TreasuryPanel summary={summarizeTreasury(state, treasury)} />
+        <TreasuryPanel summary={summarizeTreasury(state, treasury)} state={state} />
         <h2>{t.activity}</h2>
         {state.feed.length === 0 ? (
           <p className="muted">{t.activityEmpty}</p>

@@ -14,6 +14,7 @@ const MISSION_STATUSES: Record<MissionStatus, true> = {
   finished: true,
   failed: true,
   stopped: true,
+  paused: true,
   interrupted: true,
 };
 
@@ -36,7 +37,8 @@ function toSummary(m: unknown): MissionSummary | null {
   const id = str(m.id);
   if (!id) return null;
   const listed = typeof m.status === "string" && Object.hasOwn(MISSION_STATUSES, m.status) ? (m.status as MissionStatus) : "interview";
-  const status: MissionStatus = listed === "finished" && m.stopped === true ? "stopped" : listed === "finished" && m.interrupted === true ? "interrupted" : listed;
+  const flag = (["stopped", "paused", "interrupted"] as const).find((key) => m[key] === true);
+  const status: MissionStatus = listed === "finished" && flag ? flag : listed;
   return {
     id,
     goal: str(m.goal) ?? str(m.repo) ?? id,

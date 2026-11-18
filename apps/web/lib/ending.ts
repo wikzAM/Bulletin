@@ -1,4 +1,6 @@
 import { copy, STATUS_LABELS } from "./copy";
+import { formatCents } from "./format";
+import type { TreasurySummary } from "./treasury";
 import type { MissionStatus, StopResult } from "./types";
 import type { AttemptRecord, Ending, UnitCard, WarTableState } from "./war-table";
 
@@ -32,4 +34,12 @@ export function attemptResultLabel(attempt: AttemptRecord, ending: Ending | null
   const results = copy.missionPage.history.results;
   if (attempt.result) return results[attempt.result];
   return ending && ending !== "done" ? results.unfinished : results.none;
+}
+/** The pause message: numbers from budget.paused when it has them, else from the spending summary. */
+export function pauseNotice(state: WarTableState, summary: TreasurySummary): { title: string; detail: string | null; explain: string } | null {
+  if (!state.paused && state.ending !== "paused") return null;
+  const t = copy.pause;
+  const spent = state.pause?.spent_cents ?? summary.spent_cents;
+  const limit = state.pause?.budget_cents ?? summary.budget_cents;
+  return { title: t.title, detail: limit === null ? null : t.spentOf(formatCents(spent), formatCents(limit)), explain: t.explain };
 }

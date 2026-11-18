@@ -21,7 +21,7 @@ export const copy = {
         summary: "A task failed its checks, was sent back with notes on what to fix, and is on its second try. Open its history to see why.",
       },
       "over-budget": { title: "Over budget", summary: "Spending has gone past the budget set for the project." },
-      paused: { title: "Paused", summary: "Work stopped because the next step would go over the budget." },
+      paused: { title: "Paused", summary: "Spending reached the limit set for the project, so work stopped. The page explains how to go on." },
       stopped: { title: "Stopped", summary: "Someone stopped the work. Finished tasks stay done; the rest were not started." },
       interrupted: {
         title: "Interrupted",
@@ -68,7 +68,7 @@ export const copy = {
     lastReason: "Last problem",
     connection: { connecting: "Connecting", live: "Live", reconnecting: "Reconnecting" },
     finished: "Finished",
-    endings: { done: "Finished", stopped: "Stopped", interrupted: "Interrupted", failed: "Failed" },
+    endings: { done: "Finished", stopped: "Stopped", paused: "Paused", interrupted: "Interrupted", failed: "Failed" },
     cutShort: { label: "Stopped before it finished", icon: "■" },
     notStarted: { label: "Not started", icon: "–" },
     history: {
@@ -154,6 +154,12 @@ export const copy = {
     failed: "Your choice could not be saved. Try again.",
     choice: { approve: "Approved", reject: "Rejected" },
   },
+  pause: {
+    title: "Paused: spending limit reached",
+    spentOf: (spent: string, limit: string) => `Spent ${spent} of the ${limit} limit.`,
+    explain:
+      "To go on, the limit has to be raised. That cannot be done from this page yet: start a new project with a larger budget for the remaining work, or ask whoever runs the server.",
+  },
   treasury: {
     title: "Spending",
     spentOf: (spent: string, budget: string) => `${spent} of ${budget}`,
@@ -165,7 +171,6 @@ export const copy = {
       over: { label: "Over budget", icon: "✕" },
       unknown: { label: "No budget", icon: "–" },
     },
-    paused: "Paused until someone approves more budget.",
     perTask: "By task",
     none: "Nothing spent yet.",
   },
@@ -303,6 +308,7 @@ export const copy = {
     finished: "Finished",
     failed: "Failed",
     stopped: "Stopped",
+    paused: "Paused",
     interrupted: "Interrupted",
   },
 } as const;

@@ -125,7 +125,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
   {
     id: "paused",
     units: UNITS,
-    treasury: { budget_cents: 50 },
+    treasury: { budget_cents: 42 },
     events: build([
       ...firstBatchDone,
       ["unit.started", "list"],
@@ -133,7 +133,8 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
       ["ledger.charged", "list", { attempt: 1, cost_cents: 19 }],
       ["pass.red", "list", { attempt: 1, reason: "type check failed", evidence: "src/list.tsx(12,7): error TS2322" }],
       ["attempt.ended", "list", { attempt: 1, result: "red" }],
-      ["budget.paused", null, { spent_cents: 42, budget_cents: 50 }],
+      ["budget.paused", "list", { spent_cents: 42, budget_cents: 42 }],
+      ["mission.finished", null, { stopped: false, paused: true, shipped: 2, held: 0, failed: 0, blocked: 1 }],
     ]),
   },
   {

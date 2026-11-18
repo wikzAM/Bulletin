@@ -65,12 +65,15 @@ export interface WarTableState {
   approved: boolean;
   /** Set by budget.paused; cleared when any attempt starts again. */
   paused: boolean;
+  /** The numbers budget.paused reported, when it carried them. */
+  pause: { spent_cents: number | null; budget_cents: number | null } | null;
 }
 
-export type Ending = "done" | "stopped" | "interrupted" | "failed";
+export type Ending = "done" | "stopped" | "paused" | "interrupted" | "failed";
 
 export function endingOf(payload: Record<string, unknown>): Ending {
   if (payload.stopped === true) return "stopped";
+  if (payload.paused === true) return "paused";
   if (payload.interrupted === true) return "interrupted";
   if (payload.status === "failed") return "failed";
   return "done";
@@ -160,6 +163,7 @@ export function initialState(units: PlannedUnit[]): WarTableState {
     ending: null,
     approved: false,
     paused: false,
+    pause: null,
   };
 }
 
@@ -252,6 +256,12 @@ export function applyEvent(state: WarTableState, event: BulletinEvent): WarTable
     ending: event.type === "mission.finished" ? endingOf(event.payload) : state.ending,
     approved: state.approved || event.type === "plan.approved",
     paused: event.type === "budget.paused" ? true : event.type === "attempt.started" ? false : state.paused,
+    pause:
+      event.type === "budget.paused"
+        ? { spent_cents: num(event.payload.spent_cents), budget_cents: num(event.payload.budget_cents) }
+        : event.type === "attempt.started"
+          ? null
+          : state.pause,
   };
 }
 
@@ -279,6 +289,7 @@ type Describer = (p: Record<string, unknown>) => string;
 const FINISHED_TEXT: Record<Ending, string> = {
   done: "Project finished",
   stopped: "Project stopped by a person",
+  paused: "Project paused: spending limit reached",
   interrupted: "Project interrupted: the server restarted before it finished",
   failed: "Project failed",
 };
@@ -289,7 +300,7 @@ const MISSION_TEXT: Record<string, Describer> = {
   "plan.proposed": (p) => (num(p.units) ? `Plan proposed with ${num(p.units)} tasks` : "Plan proposed"),
   "plan.approved": () => "Plan approved",
   "wave.started": (p) => (num(p.wave) ? `Batch ${num(p.wave)} started` : "Next batch started"),
-  "budget.paused": () => "Paused: the budget would be exceeded",
+  "budget.paused": () => "Paused: spending limit reached",
   "mission.finished": (p) => FINISHED_TEXT[endingOf(p)],
 };
 

@@ -4,7 +4,7 @@ import type { Lane, Plan } from "@bulletin/core";
  * Response shapes the web app expects from the API (GET /missions, GET /missions/:id).
  * Assumed until docs/API.md lands; only lib/api.ts and lib/mock.ts produce these.
  */
-export type MissionStatus = "interview" | "planning" | "running" | "finished" | "failed" | "stopped" | "interrupted";
+export type MissionStatus = "interview" | "planning" | "running" | "finished" | "failed" | "stopped" | "paused" | "interrupted";
 
 export interface MissionSummary {
   id: string;
