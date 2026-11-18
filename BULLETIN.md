@@ -142,3 +142,35 @@
   empty file; `rules_md` and `lessons_md` are also accepted). A 404 with "Mission not found" shows the not-found
   page; any other 404 or 405 shows "not shared yet". If the body differs, only toRulesInfo needs to change.
 - status: resolved (2026-11-17). The documented body matches; the 404 for a missing integration branch now reads 'notes start once work has begun'. Live test added (24e771e).
+
+## [2026-11-17] Browser access to the token-protected API
+
+- question: Should protected web traffic use a server-side proxy, or should the client switch its SSE subscription to authenticated fetch with a user-supplied token?
+- recommendation: Use a server-side proxy so the bearer token stays in the server environment.
+- working default: Direct local web setup uses the API with token authentication disabled. Authenticated API clients can send a bearer header on JSON and SSE requests.
+- status: open
+
+## [2026-11-17] Link the running guide
+
+- Please link `docs/RUNNING.md` from the root `README.md` under “Try it without Docker.”
+
+## [2026-11-17] Cursor went quiet at 08:54
+- question: Cursor has not committed since 08:54 and its worktree (D:\wt-cursor) has uncommitted edits in war-table.tsx, api-adapters.ts, copy.ts, ending.ts and fixtures.ts. Queue tasks 24 to 26 (paused-by-budget view, final review, report view) are not done.
+- options: (a) it hit a usage limit or is waiting on a prompt: nudge it in the Cursor window; (b) leave it and finish those three tasks in the next session
+- recommendation: (a). Its uncommitted work is not on main; nothing is lost, and I only merge committed, verified work.
+- working default: (b)
+- status: open
+
+## [2026-11-17] Link docs/RUNNING.md from the root README
+- question: Codex wrote docs/RUNNING.md (run API + web, with or without the managed runner). The root README is not Codex's to edit.
+- options: (a) I link it; (b) leave as is
+- recommendation: (a). Done in the same tick.
+- status: resolved
+
+## [2026-11-17] Web app or downloadable desktop app?
+- question: docs/SPEC.md defines Bulletin as a web app (browser and phone) plus an API; what is built matches that. You were picturing a downloadable app. Which do you want as the product shape?
+- options: (a) keep web core, add a thin desktop shell later (Tauri or Electron) that starts the API and web locally and opens a window, shipped as a Windows installer; (b) web only, hosted; (c) desktop-first, rebuild the shell now
+- recommendation: (a). The engine, API and UI are the same either way, and a local shell fits the local Claude Code runner, which needs the user's own machine and login. It also keeps the phone-browser decision inbox the spec wants. Docker is not needed for this path.
+- working default: web core continues; nothing desktop started
+- status: resolved. Founder chose the desktop app; docs/SPEC.md now has the Tauri 2 platform section (see docs/DECISIONS.md).
+

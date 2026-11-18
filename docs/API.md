@@ -23,13 +23,18 @@ fallback with the same request.
 Mission execution uses `BULLETIN_RUNNER=claude` by default. Set
 `BULLETIN_RUNNER=managed` and `BULLETIN_SANDBOX_REPO` to run stations in Managed
 Agents. The mission's local repository must be a clone of that sandbox
-repository. See [Managed Agents setup](MANAGED-AGENTS.md).
+repository. Startup warns by variable name when required configuration is
+missing. See [Managed Agents setup](MANAGED-AGENTS.md).
 
 The server stores mission events in `.bulletin-scratch/api/events.jsonl` and
 restores them at startup. Set `BULLETIN_SCRATCH_DIR` to use a different data and
 worktree directory. Relative values are resolved from the repository root.
-Run one API process per log. Recovery discards an incomplete final line and
-reports a corrupt complete record with its line number. At startup, every
+Each JSONL log rotates into numbered sibling files (`.1`, `.2`, and so on)
+when an append would take a nonempty segment past 16 MiB. Startup replays all
+segments in order and preserves previously written records. Run one API
+process per log. Recovery discards an incomplete final line in the active
+segment. Corruption in an archived segment stops startup with its location.
+At startup, every
 stored mission without a `mission.finished` event receives one with
 `payload.interrupted: true`. The mission's earlier events remain available.
 
@@ -39,8 +44,9 @@ stored mission without a `mission.finished` event receives one with
 `answererCall` for model calls. Pass `{ models, prices }` as `config` for the
 settings response and plan approval. The `pricing` option overrides approval
 pricing with `{ prices, tiers }`. The `startMission` callback receives the validated plan, repository,
-base branch, Briefing Markdown or goal as `briefing`, an abort `signal`, and
-an event sink backed by `log`. For engine runs started in the same process, pass the same log to
+base branch, Briefing Markdown or goal as `briefing`, an abort `signal`,
+`budgetCents` when saved, and an event sink backed by `log`. For engine runs
+started in the same process, pass the same log to
 the engine's `events` option.
 
 `briefingStore` and `questionStore` override the state stores. `buildServer()`
@@ -54,10 +60,16 @@ The `readGit` option supplies the Git reader for mission rules and lessons.
 Send write bodies as `application/json`. Question and answer text is trimmed
 and must contain a non-whitespace character.
 
-The API allows browser requests from `http://localhost:3000`. Preflight
-requests from that origin return `204 No Content` with `GET`, `HEAD`, `POST`,
-and `OPTIONS` allowed and `Content-Type` and `Last-Event-ID` accepted. JSON read
-routes also accept `HEAD` and return headers only.
+`BULLETIN_WEB_ORIGINS` accepts a comma-separated list of allowed browser
+origins and defaults to `http://localhost:3000`. Matching browser preflights
+return `204 No Content` without credentials. They allow `GET`, `HEAD`, `POST`,
+and `OPTIONS` and accept `Authorization`, `Content-Type`, and `Last-Event-ID`.
+JSON read routes also accept `HEAD` and return headers only.
+
+When `BULLETIN_API_TOKEN` is set to a nonempty value, send
+`Authorization: Bearer <token>` with every API request except `GET /health`.
+A missing or invalid token returns `401` and `WWW-Authenticate: Bearer`.
+Token-protected SSE requires a client or proxy that can send the header.
 
 ## Errors
 
@@ -65,8 +77,9 @@ Error responses include an `error` string. Planning and budget errors can
 include the additional fields shown on those endpoints.
 
 - `400 Bad Request`. `Invalid request` for malformed JSON, parameters, or fields. `Invalid event cursor` for malformed SSE cursors.
+- `401 Unauthorized`. `Unauthorized` when the API requires a bearer token and the request credentials are invalid or absent.
 - `404 Not Found`. `Route not found`, `Mission not found`, `Briefing not found`, `Question not found`, `Open decision not found`, or `Mission integration branch not found`.
-- `409 Conflict`. `Briefing is incomplete`, `Briefing is not awaiting this answer`, `Mission already approved`, `Mission has no plan to approve`, `Plan exceeds mission budget`, `Mission is not running`, `Decision resolution in progress`, `Question already answered`, `Auto-answer already in progress`, or `Mission has no completed Briefing`.
+- `409 Conflict`. `Briefing is incomplete`, `Briefing is not awaiting this answer`, `Mission already approved`, `Mission has no plan to approve`, `Plan exceeds mission budget`, `Mission is not running`, `Mission has not finished`, `Decision resolution in progress`, `Question already answered`, `Auto-answer already in progress`, or `Mission has no completed Briefing`.
 - `413 Payload Too Large`. `Payload Too Large` when the body exceeds the server's request limit.
 - `415 Unsupported Media Type`. `Unsupported Media Type` when the server cannot parse the requested content type.
 - `422 Unprocessable Entity`. `Repository unavailable`, `Mission planning failed`, or `Plan cannot be priced`.
@@ -143,6 +156,12 @@ invalid output persists after a retry, the response is `502 Bad Gateway` with
 Returns `200 OK` with missions ordered by their creation event, oldest first.
 An empty log returns `{"missions":[]}`.
 
+Use `status` to filter to one of `interview`, `planning`, `running`, `finished`,
+`failed`, `interrupted`, or `paused`. Use `limit` to keep the first N matching
+missions, such as `/missions?status=planning&limit=10`. With `limit=0`, the
+result is empty. Invalid values or duplicate filters return `400 Bad Request`.
+The limit must be a non-negative safe integer written in decimal digits.
+
 ```json
 {
   "missions": [
@@ -162,7 +181,8 @@ Status starts at `interview`, advances to `planning` on `briefing.versioned` or
 `plan.proposed`, advances to `running` on `plan.approved`, and becomes `finished`
 on `mission.finished`. A `mission.finished` event with `payload.status` set to
 `failed` sets the mission status to `failed`. A `mission.finished` event with
-`payload.interrupted: true` sets it to `interrupted`.
+`payload.interrupted: true` sets it to `interrupted`. A finish event with
+`payload.paused: true` sets it to `paused`.
 
 ## `POST /missions`
 
@@ -265,6 +285,38 @@ log has no budget, `budget_cents` and `remaining_cents` are `null`.
 `remaining_cents` can be negative when spend exceeds the budget. Spend and
 remaining budget are rounded to four decimal places in cents.
 
+## `GET /missions/:id/report`
+
+Returns the final recorded mission report after `mission.finished`, including
+after a stop, budget pause, or interruption. An unfinished mission returns
+`409 Conflict` with `{"error":"Mission has not finished"}`.
+
+```json
+{
+  "mission_id": "demo",
+  "shipped": ["seed-data"],
+  "held": ["review"],
+  "failed": [],
+  "blocked": ["publish"],
+  "attempts": 2,
+  "model_calls": 2,
+  "cost_cents": 1.25,
+  "cost_per_green_unit_cents": 0.625,
+  "touches": 1,
+  "touch_rate": 1,
+  "elapsed_ms": 12000
+}
+```
+
+Attempts count `attempt.ended` events. Model calls and cost use the recorded
+ledger charges. Cost per green unit divides cost by distinct passed units,
+including held units and excluding passes that were sent back after a failed
+merge. It is `null` if none passed. Touches use the finish event count or the
+number of held units when that event lacks a count. Touch rate divides touches
+by shipped units and is `null` when none shipped. Elapsed time is the time from
+approval to the finish event, using creation as the start when approval is
+absent. Unusable timestamps yield `null`.
+
 ## `GET /missions/:id/events?after=<event id>`
 
 Returns `200 OK` with `Content-Type: text/event-stream; charset=utf-8`.
@@ -303,6 +355,10 @@ background. Omit the body or send `{}`. Returns `202 Accepted` with
 `{"mission_id":"demo","status":"running"}`. Follow the mission stream for
 execution progress. The API publishes `plan.approved` once and the runner
 publishes execution events to the same log.
+
+The engine emits `budget.paused` when recorded execution spend reaches the
+saved budget. It stops starting work and publishes `mission.finished` with
+`payload.paused: true`. Mission list and detail then report `paused`.
 
 - `409 Conflict` with `{"error":"Mission has no plan to approve"}` if the mission has no full proposal or lacks repository metadata.
 - `409 Conflict` with `{"error":"Mission already approved"}` if execution has already been approved or has finished.

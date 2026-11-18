@@ -77,4 +77,14 @@
 08:09 | cursor | 23 stopped/interrupted endings (reducer, list statuses, card labels, demo scenarios) + Stop button now that /stop is documented | cursor/web-shell@86fbf31 | verify green (467 tests), web build green; queue empty
 08:11 | cursor | 23 follow-up: unfinished try after a stop reads 'Did not finish' in the history | cursor/web-shell@f234ed9 | verify green (468 tests), web build green
 08:55 | coordinator | tick 5: merged codex (restart recovery, decisions, rules, fallback) and cursor (squashed: decisions panel, rules page, plan graph, stopped states); main 477 tests; claude: engine budget.paused hard cap + CLI --budget; queues refilled (codex 23-24, cursor 24-25)
+2026-11-17 08:59 EST | Codex | 23. Runtime mission budget and paused status | codex/warroom-api@16af813 | verify green (479 tests)
+2026-11-17 09:02 EST | Codex | 24. JSONL rotation and managed startup warnings | codex/warroom-api@7bafcc3 | verify green (484 tests)
 08:54 | cursor | 20/21 follow-up: decisions and rules on the documented routes (live tests; no integration branch yet and resolution-in-progress have their own messages) | cursor/web-shell@24e771e | verify green (479 tests), web build green
+09:58 | coordinator | tick 6: merged codex (budget passthrough, log rotation, managed warnings) and cursor (squashed: live decisions/rules routes); main 485 tests green; codex queue was empty -> refilled 25-28; cursor 26 added
+2026-11-17 09:56 EST | Codex | 25. Optional bearer token and configurable CORS | codex/warroom-api@cea0c92 | verify green (487 tests)
+2026-11-17 09:59 EST | Codex | 26. Finished mission report | codex/warroom-api@4033606 | verify green (489 tests)
+2026-11-17 10:01 EST | Codex | 27. Mission list status and limit filters | codex/warroom-api@940ba8f | verify green (496 tests)
+2026-11-17 10:03 EST | Codex | 28. API and web running guide | codex/warroom-api@3b03c7f | verify green (496 tests)
+10:52 | coordinator | tick 7 (last): merged codex (bearer auth, mission report, list filters, RUNNING.md); main 496 tests green. Cursor idle since 08:54 with uncommitted edits (question on BULLETIN.md); nothing new from it to merge
+23:13 | claude | toolchain installed: Rust 1.100 (msvc) + VS 2022 Build Tools C++; hello-world builds and links. Open a NEW terminal so cargo is on PATH.
+
