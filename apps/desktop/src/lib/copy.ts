@@ -134,8 +134,21 @@ export const copy = {
     newestFirst: "Newest first.",
     task: (title: string) => `Task: ${title}`,
   },
+  inbox: {
+    title: "Needs your attention",
+    groups: {
+      question: "Questions",
+      closed_lane_merge: "Changes that always need approval",
+      gated_retry: "Passed after a retry",
+      budget: "Spending limit",
+    },
+    answerLabel: "Your answer",
+    answerSend: "Send answer",
+    empty: "Nothing waiting for you.",
+  },
   planReview: {
     title: "Plan review",
+
     fare: "Estimated spend",
     fareHint: "Low end is the estimate; high end allows for retries.",
     commentLabel: "Ask for one change",

@@ -115,4 +115,5 @@
 09:28 | cursor | 7. apps/desktop/vitest.config.ts so filter test finds 219 tests | cursor/web-shell@553103f | pnpm --filter @bulletin/desktop test green (219)
 09:45 | coordinator | tick 12: merged cursor (squashed; desktop vitest config fix, 219 desktop tests green via pnpm --filter, lint clean). Codex has no commits since 08:16 (6 open tasks) - watch for a stall; builder had been idle since 06:41, nudged to continue tasks 5 and 7-10 now that the sidecar is on main. python.exe PID 62816 still pinning the CPU.
 11:02 | cursor | 8. first-run /setup checklist, DesktopBridge secret_set+folder pick (mock), tests | cursor/web-shell@f30ee38 | desktop test 224 + build + typecheck green
-11:06 | cursor | 9. plan review fare range (1.8x) + one-revision rule + PlanReview UI | cursor/web-shell@pending | desktop test 228 + build green
+11:06 | cursor | 9. plan review fare range (1.8x) + one-revision rule + PlanReview UI | cursor/web-shell@bf424a2 | desktop test 228 + build green
+11:12 | cursor | 10. inbox drawer grouped by kind + resolve/answer payloads | cursor/web-shell@pending | desktop test 231 green

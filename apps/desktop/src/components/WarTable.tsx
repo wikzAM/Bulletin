@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
 import type { BulletinEvent } from "@bulletin/core";
-import { approveMission, resolveDecision, stopMission, subscribeEvents, type ConnectionState } from "../lib/api";
+import { approveMission, listQuestions, resolveDecision, stopMission, subscribeEvents, type ConnectionState } from "../lib/api";
+import type { Question } from "../lib/types";
+import { InboxDrawer } from "./InboxDrawer";
 import { approveMessage, canApprove, type ApproveMessage } from "../lib/approve";
 import { copy, LANE_LABELS } from "../lib/copy";
 import { heldForYou, resolveMessage } from "../lib/decisions";
@@ -22,7 +24,7 @@ import {
 } from "../lib/war-table";
 import { PlanFlow } from "./PlanFlow";
 import { PlanReview } from "./PlanReview";
-import { CourierLayer, DecisionDrawer, ReceiptCard } from "./WarExtras";
+import { CourierLayer, ReceiptCard } from "./WarExtras";
 import { nextRevisionCount } from "../lib/plan-review";
 
 const t = copy.missionPage;
@@ -150,6 +152,7 @@ export function WarTable({
   const [drawerOpen, setDrawerOpen] = useState(heldCount > 0);
   const [revisionsUsed, setRevisionsUsed] = useState(0);
   const [revising, setRevising] = useState(false);
+  const [questions, setQuestions] = useState<Question[]>([]);
 
   useEffect(
     () => subscribeEvents(missionId, { onEvent: (e: BulletinEvent) => dispatch(e), onState: setConnection }),
@@ -157,8 +160,14 @@ export function WarTable({
   );
 
   useEffect(() => {
-    if (heldCount > 0) setDrawerOpen(true);
-  }, [heldCount]);
+    void listQuestions()
+      .then((all) => setQuestions(all.filter((q) => q.mission_id === missionId)))
+      .catch(() => setQuestions([]));
+  }, [missionId]);
+
+  useEffect(() => {
+    if (heldCount > 0 || questions.some((q) => q.status === "open")) setDrawerOpen(true);
+  }, [heldCount, questions]);
 
   const onRevise = async (comment: string) => {
     setRevising(true);
@@ -199,9 +208,13 @@ export function WarTable({
           badge={state.ending ? t.endings[state.ending] : t.connection[connection]}
           hideTreasury
         />
-        <DecisionDrawer open={drawerOpen} onToggle={() => setDrawerOpen((o) => !o)} count={heldCount}>
-          <HeldPanel missionId={missionId} state={state} />
-        </DecisionDrawer>
+        <InboxDrawer
+          missionId={missionId}
+          state={state}
+          questions={questions}
+          open={drawerOpen}
+          onToggle={() => setDrawerOpen((o) => !o)}
+        />
       </div>
       <CourierLayer state={state} />
       <ReceiptCard state={state} />

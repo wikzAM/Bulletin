@@ -165,6 +165,10 @@ Desktop project page layout: spending meter top-right, decisions in a sticky rig
 ## 2026-11-18: plan review (F2)
 `PlanReview` shows the React Flow plan, lane labels, fare range (estimate → 1.8×), and a comment box that may fire once (`canRequestRevision`). Until a revise API exists, the comment only advances the local revision count. Approve stays on the existing Approve panel. Fare helpers live in `lib/plan-review.ts`.
 
+## 2026-11-18: decision inbox (F4)
+`InboxDrawer` groups open questions and held tasks by kind (question, closed_lane_merge, gated_retry, budget). Approve/reject uses `resolveDecision`; questions use `answerQuestion`. `groupInbox` / `resolvePayload` / `answerPayload` live in `lib/inbox.ts`.
+
+
 
 
 ## 2026-11-18: native desktop bridge dependencies
