@@ -11,6 +11,7 @@ import { ProjectsPage } from "./pages/ProjectsPage";
 import { QuestionsPage } from "./pages/QuestionsPage";
 import { ReportPage } from "./pages/ReportPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { ReplayPage } from "./pages/ReplayPage";
 import { SetupPage } from "./pages/SetupPage";
 import { SpendPage } from "./pages/SpendPage";
 
@@ -39,6 +40,8 @@ export function App() {
             <Route path="/missions/:id" element={<ProjectPage />} />
             <Route path="/missions/:id/lessons" element={<LessonsPage />} />
             <Route path="/missions/:id/report" element={<ReportPage />} />
+            <Route path="/missions/:id/replay" element={<ReplayPage />} />
+
             <Route path="/questions" element={<QuestionsPage />} />
             <Route path="/spend" element={<SpendPage />} />
             <Route path="/settings" element={<SettingsPage />} />

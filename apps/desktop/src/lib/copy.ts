@@ -134,8 +134,20 @@ export const copy = {
     newestFirst: "Newest first.",
     task: (title: string) => `Task: ${title}`,
   },
+  replay: {
+    title: "Replay",
+    intro: "Watch this project's events compressed into about half a minute.",
+    controls: "Replay controls",
+    play: "Play",
+    pause: "Pause",
+    skip: "Skip to end",
+    speed: "Speed",
+    scrub: "Position",
+    waiting: "Waiting to start",
+  },
   inbox: {
     title: "Needs your attention",
+
     groups: {
       question: "Questions",
       closed_lane_merge: "Changes that always need approval",

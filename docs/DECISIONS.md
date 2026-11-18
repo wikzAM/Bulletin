@@ -168,6 +168,10 @@ Desktop project page layout: spending meter top-right, decisions in a sticky rig
 ## 2026-11-18: decision inbox (F4)
 `InboxDrawer` groups open questions and held tasks by kind (question, closed_lane_merge, gated_retry, budget). Approve/reject uses `resolveDecision`; questions use `answerQuestion`. `groupInbox` / `resolvePayload` / `answerPayload` live in `lib/inbox.ts`.
 
+## 2026-11-18: battle replay (M6)
+`replaySchedule` spaces events across 30s; `ReplayPage` plays with pause/skip/speed and shows a static timeline when `prefers-reduced-motion` is set. Helpers in `lib/replay.ts`.
+
+
 
 
 
