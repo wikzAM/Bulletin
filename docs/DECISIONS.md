@@ -150,3 +150,10 @@ New UI package `@bulletin/desktop` replaces the Next.js shell over time. Depende
 ## 2026-11-18: React Flow war table (`@xyflow/react`)
 Spec section 13 war table v0 uses React Flow. Added `@xyflow/react` to `@bulletin/desktop`. `toFlowGraph` reuses `layoutGraph` (wave columns); unit nodes show status icon+label+colour with fog until `unit.started`. SVG `PlanGraph` remains as a non-Flow fallback component but the project page renders `PlanFlow`.
 
+## 2026-11-18: native desktop bridge dependencies
+
+- Tauri 2 and `tauri-build` provide the Windows desktop shell and IPC bridge.
+- Serde and `serde_json` encode JSON-RPC frames and serializable command errors.
+- `keyring` 3.6 provides native credential storage on Windows and macOS behind a local trait.
+- `windows-sys` provides Windows Job Objects for native process-tree cancellation. `libc` supplies the Unix process-group signal, and `tempfile` makes Git fixtures disposable.
+
