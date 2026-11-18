@@ -118,4 +118,4 @@
 11:06 | cursor | 9. plan review fare range (1.8x) + one-revision rule + PlanReview UI | cursor/web-shell@bf424a2 | desktop test 228 + build green
 11:12 | cursor | 10. inbox drawer grouped by kind + resolve/answer payloads | cursor/web-shell@185cbed | desktop test 231 green
 11:15 | cursor | 11. battle replay scheduler (~30s) + Replay page | cursor/web-shell@afc4ec4 | desktop test 234 + build green
-11:17 | cursor | 12. About/diagnostics page + secret-free copy text | cursor/web-shell@pending | desktop test 235 + build green
+11:17 | cursor | 12. About/diagnostics page + secret-free copy text | cursor/web-shell@cf1faad | desktop test 235 + build green
