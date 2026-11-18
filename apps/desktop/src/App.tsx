@@ -11,6 +11,7 @@ import { ProjectsPage } from "./pages/ProjectsPage";
 import { QuestionsPage } from "./pages/QuestionsPage";
 import { ReportPage } from "./pages/ReportPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { SetupPage } from "./pages/SetupPage";
 import { SpendPage } from "./pages/SpendPage";
 
 export function App() {
@@ -24,6 +25,7 @@ export function App() {
             <Link to="/questions">{copy.nav.questions}</Link>
             <Link to="/spend">{copy.nav.spend}</Link>
             <Link to="/settings">{copy.nav.settings}</Link>
+            <Link to="/setup">First run</Link>
             <Link to="/new">{copy.nav.newProject}</Link>
             <Link to="/demo">{copy.nav.demo}</Link>
           </nav>
@@ -41,6 +43,7 @@ export function App() {
             <Route path="/spend" element={<SpendPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/new" element={<NewProjectPage />} />
+            <Route path="/setup" element={<SetupPage />} />
             <Route path="/demo" element={<DemoPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
