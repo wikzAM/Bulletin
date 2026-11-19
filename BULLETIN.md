@@ -263,3 +263,97 @@
 - recommendation: (b) before the first Bedrock run. Until then a wrong id fails loudly at the first call, not silently.
 - working default: (a)
 - status: open
+
+## [2026-11-18] pnpm-lock.yaml changes again: @tauri-apps/cli (queue task 17)
+- question: Task 17 asks for `@tauri-apps/cli` as a root devDependency. `pnpm add -Dw` rewrote pnpm-lock.yaml (126 added lines, machine-written, additive), which the workbench gate reports as "touched a locked file". Reverting the lockfile would make package.json and the lockfile disagree, so `pnpm install --frozen-lockfile` (the first step of verify) would fail. I did not edit the file by hand.
+- options: (a) accept the generated lockfile diff with this branch; (b) drop the dependency and have the coordinator add it and regenerate the lockfile on main
+- recommendation: (a). Same situation as the earlier entries for esbuild, postject and the provider SDKs, which were merged as is.
+- working default: (a); carrying on with the parts of task 16-19 that do not depend on the answer
+- status: open
+
+## [2026-11-18 12:28] GATE: same failure came back twice
+- check: `pnpm run verify`
+- last output:
+```
+RED touched a locked file: pnpm-lock.yaml
+```
+- status: open
+- note (claude, 2026-11-18): this is the pnpm-lock.yaml change for @tauri-apps/cli, logged above. The coordinator accepted the generated lockfile diff (message to this session) and will resolve the entry on merge. Nothing to do on the branch.
+
+## [2026-11-18] Run the real NSIS installer on this machine? (queue task 21)
+- question: Installing `Bulletin_0.1.0_x64-setup.exe` per-user into a scratch folder needs no admin rights, but the installer also writes `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Bulletin`, `HKCU\Software\bulletin\Bulletin` and a Start Menu shortcut, which are outside the scratch folder. The uninstaller removes them. The queue says to stop and note if anything would touch the system outside the scratch folder, so I did not run it.
+- options: (a) run `/S /D=<scratch>` then `uninstall.exe /S` and compare the registry, Start Menu and desktop with the baseline in docs/PACKAGING.md; (b) skip the real install and rely on the mirrored-layout test already recorded there (the release exe started its bundled sidecar from a scratch folder with the installer's exact file layout); (c) run it on the Windows CI runner instead
+- recommendation: (c) for a fully clean proof, otherwise (a) with the baseline comparison. It is user-level and reversible, but it is a change to the user's machine and not mine to decide.
+- working default: (b); everything else continues
+- status: open
+
+## [2026-11-19] Folder picker for first-run setup needs a Tauri dialog plugin (queue task 24)
+- question: `desktop-bridge.ts` calls a Tauri command `pick_folder` that does not exist in src-tauri, so "Choose folder" returns nothing in the packaged app (the person can still type a path; `repo.inspect` checks it). A real picker needs `tauri-plugin-dialog` (a new Rust crate plus `@tauri-apps/plugin-dialog`, a capability entry, a Cargo.lock and pnpm-lock.yaml change).
+- options: (a) add the plugin now with a DECISIONS line; (b) leave the typed path as the only way until the first-run flow is tried by a person; (c) a small hand-written Windows folder dialog in Rust (more code, no dependency)
+- recommendation: (a), after the person has tried (b) once. It is a dependency and a lockfile change, so I did not add it unasked.
+- working default: (b)
+- status: open
+
+## [2026-11-19] A secret change restarts the sidecar, which ends live subscriptions with no signal (queue tasks 8, 24)
+- question: Stored secrets reach the sidecar only as environment variables at launch, so `secret_set` restarts it. The same is true of the existing crash-restart: the UI is not told, so a mission's event subscription silently stops. During first-run nothing is subscribed, so this does not bite yet; once missions run, the UI must resubscribe from its last event ID.
+- options: (a) the Rust bridge emits a `bulletin://sidecar` event on every (re)start and the UI resubscribes; (b) the UI re-subscribes on a timer from its last event ID; (c) leave as is until missions are run from the app
+- recommendation: (a), when the first mission is run from the desktop app. It is small (one extra emit in `src-tauri/src/sidecar.rs`) but it is a UI contract, so the UI owner should agree.
+- working default: (c); the transport retries a `subscribe` that fails with -32000
+- status: open
+
+## [2026-11-19] The provider chosen on first run does not yet reach the sidecar (queue tasks 23-24)
+- question: The first-run screen records a provider (`claude-code`, `anthropic-key`, `bedrock`) and can store `ANTHROPIC_API_KEY` or `AWS_BEARER_TOKEN_BEDROCK`, but the sidecar picks its provider only from the `BULLETIN_PROVIDER` environment variable, which nothing sets from the app. `SetupPage.tsx` also keeps its choice in `localStorage` (`createLocalSettingsStore`), not in the sidecar's `settings.set` (now available through `bridge.setSettings`). So today choosing "my own key" still runs through the Claude Code login, and Bedrock also needs `AWS_REGION`, which is not a stored secret.
+- options: (a) at start the sidecar reads `settings.json` and, when `BULLETIN_PROVIDER` is unset, maps `anthropic-key` to `anthropic` and `bedrock` to `bedrock` (small change in `apps/sidecar/src/main.ts`), the setup page saves through `bridge.setSettings`, and the region becomes a setting; (b) the Rust launcher sets `BULLETIN_PROVIDER` from the same file; (c) leave it until a person wants a non-login provider
+- recommendation: (a), together with the UI change; it needs the setup page owner (Cursor's files), so I did not do half of it.
+- working default: (c)
+- status: resolved (coordinator approved (a), 2026-11-19). The sidecar maps the `provider` setting at start (`apps/sidecar/src/provider-settings.ts`), the setup page saves it through `bridge.setSettings` on Continue, and a changed provider restarts the sidecar (`restart_sidecar`). The AWS region stays an environment variable (`AWS_REGION`); a region field needs new text in `copy.ts`, which was outside the grant.
+## [2026-11-18] Bedrock keychain value at sidecar launch
+
+- The shared API application now honors `BULLETIN_PROVIDER` for the General, Interviewer, and Answerer. The first-run screen stores a Bedrock bearer as `AWS_BEARER_TOKEN_BEDROCK`. Include that variable in the native sidecar launch allowlist during the builder's keychain task so the saved value reaches the provider SDK at spawn time.
+
+## [2026-11-18] Integrated desktop verification on Windows
+
+- After syncing the desktop and provider integrations, full verification with the thread pool passed frozen install, lint, and typecheck. Vitest reported 905 passed, 12 failed, and 2 skipped by the existing suite. The failures were deadlines in the Git-backed engine and API fixtures, including cleanup errors after some timeouts. The new application provider test passed.
+
+## [2026-11-18] Tick 20 board append conflicts
+
+- Merging `main` at `7ff360d` into `codex/warroom-api` conflicted in `BULLETIN.md` and `docs/board/log.md`. I aborted the merge per the Worker loop. The provider test import fix is committed at `091428e`, with full lint and typecheck passing. The coordinator can preserve both branches' board records when integrating it.
+
+## [2026-11-18] Question workflow verification
+
+- Task 12 is committed at `831a708` with 25 targeted tests passing. Full verification passed install, lint, and typecheck, then finished with 915 passed, 4 failed, and 2 existing skips. All four failures were timeouts in the engine report's shared setup hook. A Git fixture also reported a Windows permission error during teardown.
+
+## [2026-11-18] Report metrics verification
+
+- Task 13 is committed at `ea61d20` with 18 targeted tests passing. Full verification passed install, lint, and typecheck, then finished with 918 passed, 3 failed, and 2 existing skips. The same engine report setup hook exceeded its 10-second deadline in all three failures. One of those fixtures also reported a Windows permission error during teardown.
+
+## [2026-11-18] Desktop flow verification
+
+- Task 14 passed against both the TSX fixture entry point and its Windows executable. Full verification passed install, lint, and typecheck, then reported 972 passed, 6 failed, and 3 existing skips. Three engine report hooks and two SDK runner hooks exceeded their deadlines. The pass-worker tree-kill test also exceeded its 60-second assertion.
+
+## [2026-11-18] Mission event stream verification
+
+- Task 15 passed the SSE, SQLite replay, and real sidecar checks. Full verification passed install, lint, and typecheck, then reported 978 passed, 4 failed, and 3 existing skips. All failures were the recurring 10-second graph report setup hook. One fixture also saw a Windows permission error during teardown.
+
+## [2026-11-18] Refresh desktop events after resolving a finished mission decision
+
+- A finished mission now closes its replay. Resolving a held decision may append more events or run a continuation after that close.
+- Options are to resubscribe from the last event ID after a successful decision, or refresh the mission and use a new cursor on the next view. Recommend resubscribing from the last ID so the war table receives the decision and any continuation events. The desktop transport owner can wire that refresh.
+
+## [2026-11-18] M5 team groundwork verification
+
+- Task 16 passed all six mission role tests. Full verification with one worker passed install, lint, and typecheck, then reported 984 passed, 4 failed, and 3 existing skips. The same 10-second graph report setup hook failed in all four cases, including with reduced concurrency.
+
+## [2026-11-19] About page always says "unreachable" in the app: it calls a Tauri command that does not exist (queue task 25)
+- question: `apps/desktop/src/pages/AboutPage.tsx` calls `invoke("data_folder")` after a successful `health`. `src-tauri` has no `data_folder` command, so the call rejects and the whole block falls into its `catch`, which sets the sidecar status to "unreachable" even though the sidecar answered. The data folder line shows "(browser)". So the diagnostics page misreports a healthy app.
+- options: (a) add a `data_folder` command to `src-tauri/src/main.rs` returning the same folder the sidecar uses (`BULLETIN_DATA_DIR`, else `%LOCALAPPDATA%\Bulletin`) and test it; (b) change the page to catch `data_folder` separately and fall back to a sidecar-provided value (e.g. add the folder to `health` or a new sidecar method)
+- recommendation: (b) with a sidecar method, because the sidecar already owns the data-directory rule (`appDataDirectory`), so Rust does not need a second copy of it. Small, but it touches the About page, which I was not asked to change. docs/INSTALL.md does not rely on the About page.
+- working default: leave as is
+- status: open
+
+## [2026-11-19] The installer's default folder is the data folder (queue task 25)
+- question: The per-user installer defaults to `%LOCALAPPDATA%\Bulletin`, and the sidecar keeps `events.sqlite`, `settings.json` and `scratch\` in `%LOCALAPPDATA%\Bulletin` too. They share one folder. Nothing breaks (the uninstaller deletes only its own files and removes the folder only if empty, so data survives an uninstall and a reinstall), but it mixes program files and user data, and "delete the app" cannot also mean "delete the data".
+- options: (a) leave and document it (done in docs/INSTALL.md); (b) point the app's data at `%LOCALAPPDATA%\Bulletin\data` by default, with a migration for any existing `events.sqlite`; (c) change the installer's default folder (`%LOCALAPPDATA%\Programs\Bulletin`, the usual per-user location) in `tauri.conf.json`
+- recommendation: (c). It is one setting and leaves the data where existing dev machines already have it. It changes where new installs go, so it is the coordinator's call.
+- working default: (a)
+- status: open

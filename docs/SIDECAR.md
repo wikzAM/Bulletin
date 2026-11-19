@@ -7,6 +7,17 @@ Multiple requests can be in flight. Close stdin to shut down the sidecar.
 
 From the repository root, launch it with `pnpm exec tsx apps/sidecar/src/main.ts`.
 
+## Desktop flow test
+
+Run `pnpm exec vitest run apps/sidecar/src/desktop-flow.test.ts` to drive the
+stdio bridge through a complete mission with a fake model and a `StubRunner`.
+The test creates a temporary Git repository and uses local subprocesses.
+
+On Windows, `pnpm exec tsx apps/sidecar/src/test-fixtures/build-desktop-flow.ts`
+builds an executable with the same fixture using the sidecar packaging code.
+Set `BULLETIN_SIDECAR_PATH` to the printed executable path and run the test
+again to check the packaged fixture.
+
 ## Tauri desktop bridge
 
 The desktop frontend can call `invoke("rpc", { method, params })` with the
@@ -29,13 +40,34 @@ The release executable defaults to `bulletin-sidecar.exe` next to Bulletin on
 Windows. The packaging work supplies that executable. Tauri passes the bundled
 config directory through `BULLETIN_RESOURCE_DIR` to the release sidecar.
 
-Windows Credential Manager and macOS Keychain back the Tauri commands
-`secret_set` with `{ name, value }`, `secret_get` with `{ name }`, and
-`secret_has` with `{ name }`. `secret_get` returns a string or `null`, and
-`secret_has` returns a boolean. Use `secret_has` for settings status. The Rust
-bridge reads `ANTHROPIC_API_KEY` and `BULLETIN_GITHUB_TOKEN` from the keychain
-when launching the sidecar if they are absent from the parent environment.
-Settings changes take effect the next time the sidecar starts.
+### Secrets
+
+The secret store lives on the Rust side. Windows Credential Manager (service
+`app.bulletin.desktop`) and macOS Keychain back the Tauri commands `secret_set`
+with `{ name, value }` and `secret_has` with `{ name }`. `secret_has` returns a
+boolean. There is deliberately no command that reads a value back to the page. Only
+these names are accepted, anything else is refused: `ANTHROPIC_API_KEY`,
+`AWS_BEARER_TOKEN_BEDROCK` and `BULLETIN_GITHUB_TOKEN`. A value is trimmed of
+surrounding whitespace (a pasted key often ends in a newline), must not be empty or
+contain a null character, and is at most 1280 characters (the Windows credential
+limit). Values are never logged; the only way out of Rust is the sidecar's
+environment at launch, below.
+
+The sidecar never reads the keychain. Whenever the Rust bridge launches the
+sidecar it copies each stored secret into the child's environment, unless that
+variable is already set in Bulletin's own environment, which wins. A successful
+`secret_set` therefore **restarts the sidecar** so that the next mission sees
+the new value; calls in flight fail with code `-32000`, and subscriptions end
+(subscribe again from the last event ID). The sidecar's own `secret.set` method
+(below) is not a store: it changes the running process only and is lost at exit.
+
+The Tauri command `restart_sidecar` (no arguments) restarts the sidecar the same
+way; the desktop calls it after the `provider` setting changes, because the sidecar
+reads that setting only at start.
+
+The flow for a pasted key is: the UI calls `secret_set` (stored, sidecar
+restarts), waits for `health`, then asks `env.check` or `secret.has` to confirm
+the name now reads as present.
 
 ## `health`
 
@@ -68,7 +100,10 @@ on the HTTP interface.
 Send `mission_id` and optional `after`, a non-negative safe integer. The cursor
 is exclusive and defaults to zero. The response supplies a `subscription_id`
 before the sidecar sends any notifications for it. Delivery replays committed
-events in ascending ID order, then follows new events for that mission.
+events in ascending ID order, then follows a running mission. A finished
+mission replays its available history and releases the subscription. A cursor
+beyond that history produces an empty replay. Each subscription has its own
+cursor.
 An unknown mission returns error `-32004`.
 
 ```json
@@ -86,6 +121,110 @@ again with the last event ID your client processed.
 Send `subscription_id`. The result is `{"unsubscribed":true}` for an active
 subscription and `{"unsubscribed":false}` otherwise. Notifications already
 sent can still arrive before the response.
+
+## `env.check`
+
+Takes no parameters. Reports what the first-run screen needs to know about this
+machine. It never returns a secret value, an account name or an email address,
+only the booleans and the version line below. The result always has exactly
+these keys:
+
+```json
+{"jsonrpc":"2.0","id":4,"method":"env.check"}
+{"jsonrpc":"2.0","id":4,"result":{
+  "git":{"found":true,"version":"git version 2.51.0.windows.1"},
+  "claude":{"found":true,"logged_in":true},
+  "provider":{"id":"claude-code","ready":true,"env":{}}
+}}
+```
+
+- `git.found` is true when `git` resolves on `PATH` (with `PATHEXT` on Windows).
+  `git.version` is the first line of `git --version`, or `null` when not found.
+- `claude.found` is true when `claude` resolves on `PATH`. `claude.logged_in` is
+  true when `claude auth status` reports `loggedIn: true` (if its output is not
+  JSON, when it exits 0). Only that one flag is read from the output. The check
+  gives up after 15 seconds and reports `false`. It is `false` when not found.
+- `provider.id` is the provider the sidecar was started with, in the names the
+  desktop uses. When `BULLETIN_PROVIDER` is not set in the environment, the sidecar
+  takes it at start from the `provider` setting (`anthropic-key` becomes
+  `anthropic`, `bedrock` stays `bedrock`, and then `BULLETIN_RUNNER` defaults to `sdk`
+  so the stations call the API directly too); an environment value always wins, and
+  changing the setting takes effect when the sidecar next starts. `claude-code` is
+  what you get when neither names a provider (stations and the
+  General run through the Claude Code login), `anthropic-key` for
+  `BULLETIN_PROVIDER=anthropic`, `bedrock` for `BULLETIN_PROVIDER=bedrock`. Any
+  other value is not guessed at: `id` is `null`, `env` is empty and `ready` is `false`.
+- `provider.env` maps each environment variable the provider reads to whether it
+  is set and non-empty: `ANTHROPIC_API_KEY` for `anthropic-key`; `AWS_REGION`,
+  `AWS_BEARER_TOKEN_BEDROCK`, `AWS_ACCESS_KEY_ID` and `AWS_PROFILE` for
+  `bedrock`; empty for `claude-code`.
+- `provider.ready` is true when the provider's credentials look usable:
+  for `claude-code`, `claude.found && claude.logged_in`; for the others, no
+  credential name is missing (`ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN`;
+  `AWS_REGION` plus one of the three AWS credentials). `env` lists only the names
+  above, so `ready` can be true through `ANTHROPIC_AUTH_TOKEN` while
+  `ANTHROPIC_API_KEY` shows `false`. It is a hint, not a verdict: a profile or federation
+  setup the sidecar cannot see is not counted.
+
+## `repo.inspect`
+
+Send `path`, an absolute folder path. The folder is untrusted: the sidecar runs
+`git` with literal arguments and `core.fsmonitor` switched off, reads
+`package.json` as data, and never runs the project's own scripts. A folder that
+does not exist or is not a repository is a normal result, not an error. The
+result always has exactly these keys:
+
+```json
+{"jsonrpc":"2.0","id":5,"method":"repo.inspect","params":{"path":"D:\\bulletin-demo"}}
+{"jsonrpc":"2.0","id":5,"result":{
+  "path":"D:\\bulletin-demo","exists":true,"is_repo":true,"root":"D:/bulletin-demo",
+  "branch":"main","dirty":false,"test_command":"npm test","file_count":12,"file_count_capped":false
+}}
+```
+
+- `exists` is false when `path` is not a folder; every later field is then `false` or `null`.
+- `is_repo` is true when `path` itself is the top folder of a git work tree. `root` is the top folder of the work tree that contains `path`: the same folder when `is_repo` is true, a parent folder when `path` is only a subfolder of a repository (so the screen can offer it), `null` otherwise.
+- `branch`, `dirty` and `file_count` are `null` unless `is_repo` is true.
+- `branch` is the checked-out branch, or `null` when the head is detached.
+- `dirty` is true when `git status` shows any change, tracked or untracked.
+- `test_command` comes from `scripts.test` in `package.json` at `path`: `pnpm test`, `yarn test` or `npm test`, chosen by the lock file next to it (`pnpm-lock.yaml`, `yarn.lock`, otherwise npm). It is `null` when there is no such script.
+- `file_count` is the number of files git tracks, at most 100000; `file_count_capped` is true when the cap applied.
+- A relative or empty `path` is rejected with `-32602`.
+
+## `settings.get` and `settings.set`
+
+Non-secret settings live in `settings.json` in the app data folder
+(`BULLETIN_DATA_DIR`, else the per-OS folder). Only these keys exist; any other
+key is rejected with `-32602` so that nothing secret can be saved here:
+
+| Key | Value |
+| --- | --- |
+| `provider` | `claude-code`, `anthropic-key` or `bedrock` |
+| `repo_path` | a string, at most 1024 characters |
+| `setup_complete` | a boolean |
+
+`settings.get` takes no parameters and returns `{"settings":{...}}` holding the
+keys that are set. `settings.set` takes `values`, an object of keys to new
+values; `null` removes a key. The file is replaced atomically and the result is
+the full settings object after the change. Settings are app configuration, not
+mission state, so changes do not appear in any mission's event log.
+
+```json
+{"jsonrpc":"2.0","id":6,"method":"settings.set","params":{"values":{"provider":"bedrock","repo_path":null}}}
+{"jsonrpc":"2.0","id":6,"result":{"settings":{"provider":"bedrock"}}}
+```
+
+## `secret.has` and `secret.set`
+
+These work on the sidecar process's own secret view (its environment). They are
+for the names listed under Secrets above; any other name is rejected with
+`-32602`. Neither method ever returns a value.
+
+- `secret.has` takes `name` and returns `{"name":"ANTHROPIC_API_KEY","present":true}`;
+  `present` is true when the variable is set and not blank (whitespace only counts as blank).
+- `secret.set` takes `name` and `value` (trimmed; not empty, no null character, at most 8192 characters) and returns `{"name":"ANTHROPIC_API_KEY","stored":true}`.
+  This changes the running sidecar only and is lost when it exits. Persistent
+  storage is the Tauri `secret_set` command, which also restarts the sidecar.
 
 ## Protocol errors
 

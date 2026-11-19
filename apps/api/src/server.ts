@@ -7,11 +7,13 @@ import { registerBriefings } from "./routes/briefings";
 import { registerConfig, type ConfigSource } from "./routes/config";
 import { registerMissionApproval, type MissionPricing, type MissionStarter } from "./routes/mission-approval";
 import { registerMissionDecisions, type HeldMissionResolver } from "./routes/mission-decisions";
+import type { MissionEventFeed } from "./routes/mission-event-feed";
 import { registerMissionPlanning } from "./routes/mission-planning";
 import { registerMissionRules, type ReadGit } from "./routes/mission-rules";
 import { registerMissionRoutes } from "./routes/missions";
+import { QuestionWorkflow } from "./routes/question-workflow";
 import { registerQuestionRoutes } from "./routes/questions";
-import type { QuestionStore } from "./routes/questions-store";
+import { MemoryQuestionStore, type QuestionStore } from "./routes/questions-store";
 import { MemoryBriefingStore, type BriefingStore } from "./store/briefing-store";
 import type { EventLog } from "./store/event-log";
 
@@ -21,8 +23,10 @@ export interface ServerOptions {
   config?: ConfigSource;
   interviewerCall?: ModelCall;
   modelCall?: ModelCall;
+  missionEventFeed?: MissionEventFeed;
   pricing?: MissionPricing;
   questionStore?: QuestionStore;
+  questionWorkflow?: QuestionWorkflow;
   readGit?: ReadGit;
   resolveHeldMission?: HeldMissionResolver;
   startMission?: MissionStarter;
@@ -92,12 +96,12 @@ export function buildServer(events: EventLog = new MemoryEventLog(), options: Se
   const briefings = options.briefingStore ?? new MemoryBriefingStore();
   const pricing = options.pricing ?? (options.config && { prices: options.config.prices, tiers: options.config.models.tiers });
   registerBriefings(app, briefings, options.interviewerCall);
-  registerMissionRoutes(app, events);
+  registerMissionRoutes(app, events, options.missionEventFeed);
   registerMissionDecisions(app, events, options.resolveHeldMission);
   registerMissionRules(app, events, options.readGit);
   registerMissionPlanning(app, events, briefings, options.modelCall);
   registerMissionApproval(app, events, options.startMission, pricing);
-  registerQuestionRoutes(app, events, options.questionStore, options.answererCall);
+  registerQuestionRoutes(app, events, options.questionWorkflow ?? new QuestionWorkflow(events, options.questionStore ?? new MemoryQuestionStore()), options.answererCall);
 
   return app;
 }

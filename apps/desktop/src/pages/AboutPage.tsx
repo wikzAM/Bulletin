@@ -7,7 +7,7 @@ import { detectTransportKind } from "../lib/transport";
 import { PageShell } from "./PageStates";
 
 async function loadDiagnostics(): Promise<DiagnosticsInfo> {
-  let sidecarStatus = "unknown";
+  let sidecarStatus: string;
   let dataFolder = "(browser)";
   try {
     if (detectTransportKind() === "tauri") {
