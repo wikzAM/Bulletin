@@ -195,6 +195,7 @@ export const copy = {
     regionHint: "Amazon Bedrock needs a region, such as us-east-1.",
     repoLabel: "Repository folder",
     repoBrowse: "Choose folder",
+    repoInspectFailed: "Could not look at that folder.",
     repoPlaceholder: "D:\\path\\to\\repo",
     secretLabel: "Secret",
     secretSave: "Save secret",

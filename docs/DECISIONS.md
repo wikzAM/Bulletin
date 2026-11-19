@@ -308,3 +308,4 @@ Desktop project page layout: spending meter top-right, decisions in a sticky rig
 
 - The report page reads `GET /missions/:id/report` through `createDefaultTransport` and shows the documented counts. A 409, a missing body, or a null rate/cost/elapsed value is the sentence "not available yet". Mock mode (no API URL) shows that same sentence instead of invented numbers. Reason: the route only exists after the project finishes, and a sample report would look like a real result.
 - The Bedrock region is a second `setSettings({ aws_region })` after the provider save, and an empty region is not sent. Reason: `SettingsStore` rejects unknown keys and would drop the provider if they shared one call. The allowlist does not include `aws_region` yet (BULLETIN.md). The field does not block Continue.
+- "No commits yet" means `repo.inspect` reported `file_count` 0. The sidecar has no separate commit count; a repository with no tracked files is the empty case the screen can see.
