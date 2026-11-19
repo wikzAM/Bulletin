@@ -7,6 +7,7 @@ import {
   needsSecret,
   secretNameForProvider,
   setupReady,
+  showsAwsRegion,
   type ApiProvider,
   type SetupDraft,
 } from "../lib/setup";
@@ -34,6 +35,7 @@ export function SetupPage() {
         provider: null,
         repoPath: "",
         secretSaved: false,
+        awsRegion: "",
       });
     });
   }, []);
@@ -107,6 +109,19 @@ export function SetupPage() {
           </label>
         ))}
       </fieldset>
+
+      {showsAwsRegion(draft.provider) && (
+        <div className="setup-region">
+          <label htmlFor="aws-region">{t.regionLabel}</label>
+          <p className="muted">{t.regionHint}</p>
+          <input
+            id="aws-region"
+            value={draft.awsRegion ?? ""}
+            placeholder={t.regionPlaceholder}
+            onChange={(e) => setDraft((d) => (d ? { ...d, awsRegion: e.target.value } : d))}
+          />
+        </div>
+      )}
 
       <div className="setup-repo">
         <label htmlFor="repo-path">{t.repoLabel}</label>
