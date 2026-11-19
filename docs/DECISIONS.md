@@ -303,3 +303,7 @@ Desktop project page layout: spending meter top-right, decisions in a sticky rig
 - The sidecar reads the provider only at start, so `bridge.setSettings` restarts it (new Tauri command `restart_sidecar`) when the provider changed. The setup page saves provider, folder and completion on Continue; a failure there is swallowed so first run is never blocked, and the local copy of "setup done" is still written.
 - Not done: the Bedrock region. `AWS_REGION` is still read from the environment, and the setup page has no field for it.
 - Caution: the SDK runner and the real Anthropic/Bedrock clients have only run against fakes in this repository, so a first real run with your own key is the first time they meet the API.
+
+## 2026-11-19, cursor/web-shell: project report page (queue task 14)
+
+- The report page reads `GET /missions/:id/report` through `createDefaultTransport` and shows the documented counts. A 409, a missing body, or a null rate/cost/elapsed value is the sentence "not available yet". Mock mode (no API URL) shows that same sentence instead of invented numbers. Reason: the route only exists after the project finishes, and a sample report would look like a real result.

@@ -206,6 +206,12 @@ export const copy = {
       secret: "Secret stored for the provider",
     },
   },
+  report: {
+    title: "Project report",
+    back: "Back to the project",
+    unavailable: "not available yet",
+    loading: "Loading the report…",
+  },
   receipt: {
     title: "Receipt",
 
