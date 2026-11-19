@@ -165,3 +165,4 @@
 03:40 | cursor | 14. project report page from GET /missions/:id/report; nulls say not available yet | cursor/web-shell@e065322 | lint+typecheck green, desktop test 257 + build green; full pnpm test not re-run (known API hang on BULLETIN)
 03:43 | cursor | 15. Bedrock AWS region field; setSettings({aws_region}) in its own call | cursor/web-shell@98c1cdb | lint green, desktop test 259 + build green; allowlist question on BULLETIN
 03:45 | cursor | 16. chosen folder shows path and repo.inspect sentences (not a repo / no commits / uncommitted) | cursor/web-shell@82df754 | lint green, desktop test 263 + build green
+03:46 | cursor | 17. restart notice after a live stream, cleared on the next live connection | cursor/web-shell@2d697b4 | lint green, desktop test 266 + build green
