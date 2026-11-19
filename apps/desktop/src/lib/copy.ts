@@ -66,7 +66,12 @@ export const copy = {
     attempts: "Tries",
     spent: "Spent",
     lastReason: "Last problem",
-    connection: { connecting: "Connecting", live: "Live", reconnecting: "Reconnecting" },
+    connection: {
+      connecting: "Connecting",
+      live: "Live",
+      reconnecting: "Reconnecting",
+      restarted: "The background service restarted. Picking the work back up.",
+    },
     finished: "Finished",
     endings: { done: "Finished", stopped: "Stopped", interrupted: "Interrupted", failed: "Failed" },
     cutShort: { label: "Stopped before it finished", icon: "■" },
