@@ -18,6 +18,7 @@ Commit what you have in apps/web first (tasks 24-26 of the old queue are cancell
 - [x] 15. SetupPage: when Amazon Bedrock is chosen, show an AWS region field saved with bridge.setSettings({aws_region}) (the builder adds the `aws_region` sidecar setting on claude/general). Tests for the field's visibility and payload.
 - [x] 16. "Choose folder": show the picked path and run bridge.inspectRepo on it with plain-language results (not a git repo / no commits / uncommitted changes). The builder adds the Rust `pick_folder` command; code against the documented bridge call and a mock.
 - [x] 17. Reconnecting notice: when the sidecar restarts mid-mission, show it and resume. The builder adds the `bulletin://sidecar` "started" event and the transport resubscribe; build the UI state and test it with a fake event.
-- [ ] 18. Click through every page at 900x600; fix or log rough edges in docs/board/cursor.md.
+- [x] 18. Click through every page at 900x600; fix or log rough edges in docs/board/cursor.md.
+- 900x600 notes: the app was blank until api.ts stopped reading process.env when process is missing. The 960px shell floor caused a horizontal scrollbar, so the floor is gone. Arrow labels show on hover so they no longer sit on the cards. Still rough: task titles shorten at 24 characters; Choose folder in the browser returns no path (type one). createDefaultTransport() with no base URL still reads process.env; that file is frozen.
 - DO NOT TOUCH (the builder is editing them on claude/general): apps/desktop/src/pages/AboutPage.tsx, lib/diagnostics.ts, lib/transport.ts, lib/desktop-bridge.ts. If a task needs a change there, log it instead.
 - Run `git merge main` first. Set up a timer/automation to re-wake after your usage window resets (the user asked for this).

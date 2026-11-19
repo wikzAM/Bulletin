@@ -26,8 +26,9 @@ import type { ApproveResult, CreateMissionResponse, MissionDetail, MissionSummar
  * The only module that talks to the API (routes in docs/API.md). With VITE_API_URL unset,
  * it serves lib/mock.ts instead.
  */
-// process.env first so vitest can stub VITE_API_URL; import.meta.env is used in the Vite UI build.
-const API_URL = (process.env.VITE_API_URL ?? import.meta.env?.VITE_API_URL ?? "").replace(/\/$/, "");
+// process.env first so vitest can stub VITE_API_URL; the browser has no process, so the Vite env is the fallback.
+const fromProcess = typeof process === "undefined" ? undefined : process.env.VITE_API_URL;
+const API_URL = (fromProcess ?? import.meta.env?.VITE_API_URL ?? "").replace(/\/$/, "");
 
 export const usingMock = API_URL === "";
 
