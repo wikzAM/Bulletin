@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Usage } from "./types";
 
 /** Every state change is one of these, appended to the event log (spec section 13). */
 export const EVENT_TYPES = [
@@ -82,4 +83,6 @@ export interface LedgerChargedPayload {
   /** Who served the call: "anthropic", "bedrock", ... or "unknown". */
   provider: string;
   cost_cents: number;
+  role?: string;
+  usage?: Usage;
 }

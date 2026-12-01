@@ -343,7 +343,9 @@ export async function runMission(options: MissionOptions): Promise<MissionReport
             costCents: event.costCents ?? costCents(event.model, event.usage, options.prices),
           };
           ledger.push(row);
-          await emit("ledger.charged", unit.id, { attempt, model: row.model, provider: row.provider, cost_cents: row.costCents } satisfies LedgerChargedPayload);
+          await emit("ledger.charged", unit.id, {
+            attempt, model: row.model, provider: row.provider, cost_cents: row.costCents, role: row.role, usage: row.usage,
+          } satisfies LedgerChargedPayload);
           spent += row.costCents;
           reservations.charge(attemptKey, row.costCents);
           if (options.budgetCents !== undefined && spent >= options.budgetCents && !budgetStop.signal.aborted) {

@@ -4,6 +4,7 @@ import { MemoryEventLog } from "@bulletin/core";
 import Fastify, { type FastifyError, type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import type { ModelCall } from "./general";
 import { registerBriefings } from "./routes/briefings";
+import { registerCacheUsage } from "./routes/cache-usage";
 import { registerConfig, type ConfigSource } from "./routes/config";
 import { registerMissionApproval, type MissionPricing, type MissionStarter } from "./routes/mission-approval";
 import { registerMissionDecisions, type HeldMissionResolver } from "./routes/mission-decisions";
@@ -98,6 +99,7 @@ export function buildServer(events: EventLog = new MemoryEventLog(), options: Se
   app.addHook("preClose", async () => { missionShutdown.abort(); });
   app.get("/health", async () => ({ status: "ok", service: "api" }));
   registerConfig(app, options.config, options.readBudgetDefaults);
+  registerCacheUsage(app, events);
   const briefings = options.briefingStore ?? new MemoryBriefingStore();
   const pricing = options.pricing ?? (options.config && { prices: options.config.prices, tiers: options.config.models.tiers });
   registerBriefings(app, briefings, options.interviewerCall);

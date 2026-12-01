@@ -112,6 +112,9 @@ describe("provider on the ledger", () => {
     const stub = new StubRunner(repo, join(root, "stations"), script);
     const { events } = await run(stub);
     const charged = events.events.find((e) => e.type === "ledger.charged")!;
-    expect(Object.keys(charged.payload).sort()).toEqual(["attempt", "cost_cents", "model", "provider"]);
+    expect(Object.keys(charged.payload).sort()).toEqual(["attempt", "cost_cents", "model", "provider", "role", "usage"]);
+    expect(charged.payload).toMatchObject({ role: "station", usage: {
+      input_tokens: 1000, output_tokens: 100, cache_read_tokens: 0, cache_write_tokens: 0,
+    } });
   });
 });

@@ -302,6 +302,23 @@ returns the same state.
 Both operations return `400 Bad Request` for an invalid body and
 `404 Not Found` for an unknown mission.
 
+## `GET /hq/cache`
+
+Returns `200 OK` with a `roles` array sorted by role name. Each row
+aggregates the model usage recorded by `ledger.charged` events across all
+missions, including archived missions.
+
+```json
+{"roles":[{"role":"station","cache_read_tokens":60,"total_input_tokens":100,"cache_read_share":0.6}]}
+```
+
+Total input is uncached input plus cache reads and cache writes. Output
+tokens are excluded. The share is the accumulated cache reads divided by
+accumulated total input, or 0 when a role reported zero input. Ledger events
+without both a role and valid input-token counts do not contribute.
+The current station runner records those counts. Roles without recorded
+usage do not appear in the result.
+
 ## `GET /missions/:id/treasury`
 
 Returns `200 OK` with the mission budget, total spend, and spend for each known
