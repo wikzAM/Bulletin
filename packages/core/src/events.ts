@@ -7,6 +7,7 @@ export const EVENT_TYPES = [
   "mission.resumed",
   "mission.archived",
   "mission.unarchived",
+  "rule.changed",
   "briefing.versioned",
   "plan.proposed",
   "plan.approved",

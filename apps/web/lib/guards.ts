@@ -13,6 +13,7 @@ const EVENT_TYPE_SET: Record<EventType, true> = {
   "mission.resumed": true,
   "mission.archived": true,
   "mission.unarchived": true,
+  "rule.changed": true,
   "briefing.versioned": true,
   "plan.proposed": true,
   "plan.approved": true,

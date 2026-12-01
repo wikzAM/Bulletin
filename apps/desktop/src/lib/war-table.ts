@@ -295,6 +295,7 @@ const MISSION_TEXT: Record<string, Describer> = {
   "mission.resumed": () => "Project resumed",
   "mission.archived": () => "Project archived",
   "mission.unarchived": () => "Project restored from archive",
+  "rule.changed": () => "Project rules updated",
   "briefing.versioned": (p) => (num(p.version) ? `Requirements updated to version ${num(p.version)}` : "Requirements updated"),
   "plan.proposed": (p) => (num(p.units) ? `Plan proposed with ${num(p.units)} tasks` : "Plan proposed"),
   "plan.approved": () => "Plan approved",

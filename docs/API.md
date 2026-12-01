@@ -587,6 +587,38 @@ has a `null` value. If the integration branch is unavailable, the response is
 }
 ```
 
+## `GET /missions/:id/rules/base`
+
+Lists editable rule lines from the mission's recorded local base branch. The
+response is `200 OK` with `mission_id`, `branch`, `commit`,
+a `rules` array of nonblank, non-heading lines, and `lessons` containing
+the base branch's lessons Markdown or `null`. The existing integration-branch
+view at `GET /missions/:id/rules` remains available for mission history.
+
+## `POST /missions/:id/rules/base`
+
+Send `{"rule":"Use small fixtures."}` to add a rule.
+
+## `PATCH /missions/:id/rules/base`
+
+Send `{"rule":"Use small fixtures.","replacement":"Use one fixture."}`
+to replace the selected line.
+
+## `DELETE /missions/:id/rules/base`
+
+Send `{"rule":"Use one fixture."}` to remove the selected line.
+
+For all three edits, use the exact text returned by the list, including any
+Markdown bullet. Each successful edit returns the updated list and commits only
+`.bulletin/rules.md` to the base branch. The resulting `rule.changed`
+event records `operation`, `branch`, and `commit`. New missions
+planned from that base use the edited rules.
+
+An unknown mission returns `404`. Invalid request bodies return `400`.
+A missing or noneditable base, a dirty checkout, or a conflicting edit
+returns `409`. A conflicting edit includes a duplicate or missing rule.
+
+
 ## `GET /questions`
 
 Returns `200 OK` with `{"questions":[...]}`, ordered from oldest to newest.
