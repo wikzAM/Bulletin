@@ -230,3 +230,4 @@
 18:40 | coordinator | tick 60: no new work. Branch tips unchanged (codex 14db29b, cursor b8a5416, claude b924f0e). Nothing merged; no code touched.
 2026-12-01 04:33 -05:00 | Codex | Desktop 31. Newest-first mission pagination with archive filters | codex/warroom-api@f393e4f | verify green (1,060 passed, three existing skips)
 2026-12-01 04:41 -05:00 | Codex | Desktop 32. Base-branch rule editing with Git commits and events | codex/warroom-api@1e022d3 | verify green (1,061 passed, three existing skips, four Vitest workers)
+2026-12-01 04:44 -05:00 | Codex | Desktop 33. Batched sidecar replay with interleaved health over 20000 events | codex/warroom-api@efc4b37 | verify green (1,063 passed, three existing skips, four Vitest workers)
