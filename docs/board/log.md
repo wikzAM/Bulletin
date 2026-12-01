@@ -232,3 +232,4 @@
 2026-12-01 04:41 -05:00 | Codex | Desktop 32. Base-branch rule editing with Git commits and events | codex/warroom-api@1e022d3 | verify green (1,061 passed, three existing skips, four Vitest workers)
 2026-12-01 04:44 -05:00 | Codex | Desktop 33. Batched sidecar replay with interleaved health over 20000 events | codex/warroom-api@efc4b37 | verify green (1,063 passed, three existing skips, four Vitest workers)
 2026-12-01 04:47 -05:00 | Codex | Desktop 34. Chromium desktop smoke from interview through live receipt | codex/warroom-api@4ff7fd6 | verify green (1,063 passed, three existing skips, four Vitest workers), Chromium smoke passed
+2026-12-01 04:50 -05:00 | Codex | Desktop 35. Weighted cross-mission cache share by recorded model role | codex/warroom-api@94e0983 | verify green (1,064 passed, three existing skips, four Vitest workers)
