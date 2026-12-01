@@ -64,10 +64,10 @@ it("boots on an assigned port and durably marks unfinished missions interrupted 
 
     const missions = await listFromBoot(directory);
     expect(missions).toEqual({ missions: [
-      { id: "restored", status: "interrupted", repo: "/repos/demo", base: "main", created_at: expect.any(String) },
-      { id: "planned", status: "interrupted", repo: null, base: null, created_at: expect.any(String) },
-      { id: "complete", status: "finished", repo: null, base: null, created_at: expect.any(String) },
       { id: "active", status: "running", repo: null, base: null, created_at: expect.any(String) },
+      { id: "complete", status: "finished", repo: null, base: null, created_at: expect.any(String) },
+      { id: "planned", status: "interrupted", repo: null, base: null, created_at: expect.any(String) },
+      { id: "restored", status: "interrupted", repo: "/repos/demo", base: "main", created_at: expect.any(String) },
     ] });
     expect(await listFromBoot(directory)).toEqual(missions);
 

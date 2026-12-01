@@ -16,7 +16,8 @@ type MissionStatus = z.infer<typeof missionStatus>;
 const missionListQuery = z.object({
   status: missionStatus.optional(),
   archived: z.enum(["0", "1"]).optional(),
-  limit: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().nonnegative()).optional(),
+  limit: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().min(0).max(200)).default(50),
+  cursor: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/).optional(),
 });
 
 interface MissionSummary {
@@ -62,17 +63,31 @@ const unitStatuses: Partial<Record<EventType, UnitStatus>> = {
   "unit.blocked": "blocked",
 };
 
-function listMissions(events: readonly BulletinEvent[]): MissionSummary[] {
-  const missions = new Map<string, MissionSummary>();
-  for (const { mission_id, ts, type, payload } of events) {
-    const mission = missions.get(mission_id);
+function encodeMissionCursor(creationId: number): string {
+  return Buffer.from("v1:" + creationId).toString("base64url");
+}
+
+function decodeMissionCursor(cursor: string): number | undefined {
+  const match = /^v1:(\d+)$/.exec(Buffer.from(cursor, "base64url").toString("utf8"));
+  if (!match) return undefined;
+  const id = Number(match[1]);
+  return Number.isSafeInteger(id) && encodeMissionCursor(id) === cursor ? id : undefined;
+}
+
+function listMissions(events: readonly BulletinEvent[]) {
+  const missions = new Map<string, { summary: MissionSummary; creationId: number }>();
+  for (const { id, mission_id, ts, type, payload } of events) {
+    const mission = missions.get(mission_id)?.summary;
     if (!mission && type === "mission.created") {
       missions.set(mission_id, {
-        id: mission_id,
-        repo: typeof payload.repo === "string" ? payload.repo : null,
-        base: typeof payload.base === "string" ? payload.base : null,
-        created_at: ts,
-        status: "interview",
+        creationId: id,
+        summary: {
+          id: mission_id,
+          repo: typeof payload.repo === "string" ? payload.repo : null,
+          base: typeof payload.base === "string" ? payload.base : null,
+          created_at: ts,
+          status: "interview",
+        },
       });
     }
     if (!mission || (type === "briefing.versioned" && payload.reason === "question_answer")) continue;
@@ -239,11 +254,21 @@ export function registerMissionRoutes(app: FastifyInstance, log: EventLog, feed?
   app.get("/missions", async (request, reply) => {
     const filters = missionListQuery.safeParse(request.query);
     if (!filters.success) return reply.code(400).send({ error: "Invalid request" });
-    const { status, limit, archived } = filters.data;
-    const missions = listMissions(log.events).filter((mission) =>
-      (archived === "1" || !mission.archived) && (status === undefined || mission.status === status),
+    const { status, limit, archived, cursor } = filters.data;
+    const before = cursor === undefined ? Infinity : decodeMissionCursor(cursor);
+    if (before === undefined) return reply.code(400).send({ error: "Invalid request" });
+    if (limit === 0) return { missions: [] };
+
+    const matching = listMissions(log.events).reverse().filter(({ summary, creationId }) =>
+      creationId < before && (archived === "1" || !summary.archived) &&
+      (status === undefined || summary.status === status),
     );
-    return { missions: missions.slice(0, limit) };
+    const page = matching.slice(0, limit);
+    const last = page.at(-1);
+    return {
+      missions: page.map(({ summary }) => summary),
+      ...(last && matching.length > limit ? { next_cursor: encodeMissionCursor(last.creationId) } : {}),
+    };
   });
 
   app.get<{ Params: { id: string } }>("/missions/:id", { preValidation: validateIdParams }, async (request, reply) => {
@@ -251,7 +276,7 @@ export function registerMissionRoutes(app: FastifyInstance, log: EventLog, feed?
     const [mission] = listMissions(events);
     if (!mission) return reply.code(404).send({ error: "Mission not found" });
     const { units, ledger } = missionProgress(events);
-    return { ...mission, units, ledger: { ...ledger, cost_cents: roundCents(ledger.cost_cents) } };
+    return { ...mission.summary, units, ledger: { ...ledger, cost_cents: roundCents(ledger.cost_cents) } };
   });
 
   const archiveWrites = new Map<string, Promise<void>>();

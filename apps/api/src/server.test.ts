@@ -27,7 +27,7 @@ describe("war table API", () => {
     await app.close();
   });
 
-  it("GET /missions lists missions in creation order with their current statuses", async () => {
+  it("GET /missions lists newest missions first with their current statuses", async () => {
     const empty = await app.inject("/missions");
     expect(empty.statusCode).toBe(200);
     expect(empty.json()).toEqual({ missions: [] });
@@ -46,8 +46,8 @@ describe("war table API", () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({
       missions: [
-        { id: "first", repo: "/repos/first", base: "main", created_at: first.ts, status: "finished" },
         { id: "second", repo: null, base: null, created_at: second.ts, status: "planning" },
+        { id: "first", repo: "/repos/first", base: "main", created_at: first.ts, status: "finished" },
       ],
     });
   });

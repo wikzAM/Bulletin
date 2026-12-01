@@ -146,10 +146,10 @@ describe("lib/api.ts against the real API", () => {
   it("lists missions", async () => {
     const missions = await api.listMissions();
     expect(missions.map((m) => [m.id, m.status])).toEqual([
-      ["other", "interview"],
       [M, "running"],
+      ["other", "interview"],
     ]);
-    expect(missions[1]?.goal).toBeTruthy();
+    expect(missions[0]?.goal).toBeTruthy();
   });
 
   it("gets one mission with its units, and null for an unknown one", async () => {

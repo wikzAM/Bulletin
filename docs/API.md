@@ -169,18 +169,22 @@ invalid output persists after a retry, the response is `502 Bad Gateway` with
 
 ## `GET /missions`
 
-Returns `200 OK` with missions ordered by their creation event, oldest first.
-An empty log returns `{"missions":[]}`.
-Archived missions are hidden by default. Use `?archived=1` to include them
-alongside unarchived missions or `?archived=0` for the default behavior. Archived
-entries carry `"archived":true` here and in mission detail. The archive and
-status filters both apply before the limit.
+Returns up to 50 missions by default, newest creation event first. An empty
+log returns `{"missions":[]}`. Use `limit` from 0 through 200 to
+change the page size. If another matching page exists, the response includes
+`next_cursor`. Pass it back as `cursor` with the same `status` and
+`archived` filters to fetch the next page. Leave the opaque cursor
+unchanged. New missions created between requests appear on a new first page.
+The final page omits `next_cursor`.
 
-Use `status` to filter to one of `interview`, `planning`, `running`, `finished`,
-`failed`, `interrupted`, or `paused`. Use `limit` to keep the first N matching
-missions, such as `/missions?status=planning&limit=10`. With `limit=0`, the
-result is empty. Invalid values or duplicate filters return `400 Bad Request`.
-The limit must be a non-negative safe integer written in decimal digits.
+Archived missions are hidden by default. Use `archived=1` to include them or
+`archived=0` for the default behavior. Archived entries carry
+`"archived":true` in the list and mission detail. The status and archive
+filters apply before the page limit. Status accepts `interview`,
+`planning`, `running`, `finished`, `failed`, `interrupted`,
+or `paused`. A limit of 0 always returns an empty page. Limits outside the
+allowed range, malformed cursors, and duplicate filters return
+`400 Bad Request`.
 
 ```json
 {

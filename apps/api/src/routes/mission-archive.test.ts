@@ -34,7 +34,7 @@ it("replays archive changes and filters before limiting without changing mission
     expect((await app.inject("/missions?status=finished&limit=1")).json()).toMatchObject({ missions: [{ id: "later" }] });
     expect((await app.inject("/missions?archived=0")).json()).toMatchObject({ missions: [{ id: "later" }] });
     expect((await app.inject("/missions?status=finished&archived=1")).json()).toMatchObject({
-      missions: [{ id: "earlier", status: "finished", archived: true }, { id: "later", status: "finished" }],
+      missions: [{ id: "later", status: "finished" }, { id: "earlier", status: "finished", archived: true }],
     });
     expect((await app.inject("/missions/earlier")).json()).toMatchObject({ status: "finished", archived: true });
     expect((await app.inject("/missions/earlier/report")).statusCode).toBe(200);
@@ -45,7 +45,7 @@ it("replays archive changes and filters before limiting without changing mission
       expect(response.json()).toEqual({ mission_id: "earlier", archived: false });
     }
     expect(log.events.filter(({ type }) => type === "mission.unarchived")).toHaveLength(1);
-    expect((await app.inject("/missions")).json()).toMatchObject({ missions: [{ id: "earlier" }, { id: "later" }] });
+    expect((await app.inject("/missions")).json()).toMatchObject({ missions: [{ id: "later" }, { id: "earlier" }] });
     expect((await app.inject("/missions/earlier")).json()).not.toHaveProperty("archived");
   } finally {
     await app.close();
