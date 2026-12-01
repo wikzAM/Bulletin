@@ -314,3 +314,10 @@ Desktop project page layout: spending meter top-right, decisions in a sticky rig
 - 2026-11-19: Folder picker is a hidden PowerShell `FolderBrowserDialog` run by a `pick_folder` Tauri command (src-tauri/src/folder.rs) instead of `tauri-plugin-dialog`. Why: no new Rust or npm dependency, no lockfile change, and the person can still type a path. The cost is the older-looking Windows dialog and one process spawn.
 - 2026-11-19: The Bedrock region is a setting (`aws_region`, validated as a region name) that the sidecar maps to `AWS_REGION` at start when the environment does not set it. Why: a person installing from an .exe cannot be asked to set Windows environment variables.
 - 2026-11-19: The sidecar's data folder is reported by a sidecar method (`app.info`), not a second copy of the folder rule in Rust. Why: `appDataDirectory` is the only place that knows the rule.
+
+
+## Desktop browser smoke dependency
+
+Pin Playwright in the standalone `apps/desktop/smoke` manifest. Chromium is
+installed when running this browser check, which keeps the regular workspace
+install and its lockfile independent of the browser test.

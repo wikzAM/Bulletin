@@ -73,3 +73,23 @@ Mission events and Briefings live under `.bulletin-scratch/api` by default.
 Keep the numbered JSONL segments with their original files to retain the full
 history across restarts. Question board entries live in memory for the API
 process, and their events remain in mission history.
+
+
+## Desktop browser smoke test
+
+Run these commands from the repository root in PowerShell after
+`pnpm install`.
+
+```powershell
+npm --prefix apps/desktop/smoke install --no-package-lock
+$env:PLAYWRIGHT_BROWSERS_PATH = "0"
+npm --prefix apps/desktop/smoke exec -- playwright install chromium --only-shell
+node --import tsx --test apps/desktop/smoke/mission.test.mjs
+```
+
+The test builds the desktop frontend with Vite, starts the dev Fastify API
+with a temporary SQLite database and Git repository, and drives the interview,
+requirements approval, plan approval, live activity, and receipt in Chromium.
+Model calls and the station are local fixtures. The browser uses the actual
+HTTP and SSE routes. The test is a separate browser check because it needs
+Playwright's matching Chromium binary.
