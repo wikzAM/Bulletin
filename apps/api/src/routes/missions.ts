@@ -1,8 +1,8 @@
-import { LaneSchema, type BulletinEvent, type EventType, type Lane, type UnitStatus } from "@bulletin/core";
+import { LaneSchema, PlanSchema, type BulletinEvent, type EventType, type Lane, type UnitStatus } from "@bulletin/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { EventLog } from "../store/event-log";
-import { endsMissionExecution, isInterrupted, lastMissionExecution } from "../store/mission-state";
+import { budgetIncrease, endsMissionExecution, isInterrupted, lastMissionExecution } from "../store/mission-state";
 import { registerMissionEventExport } from "./mission-event-export";
 import type { MissionEventFeed } from "./mission-event-feed";
 import { registerMissionEventStream } from "./mission-events";
@@ -76,7 +76,8 @@ function decodeMissionCursor(cursor: string): number | undefined {
 
 function listMissions(events: readonly BulletinEvent[]) {
   const missions = new Map<string, { summary: MissionSummary; creationId: number }>();
-  for (const { id, mission_id, ts, type, payload } of events) {
+  for (const event of events) {
+    const { id, mission_id, ts, type, payload } = event;
     const mission = missions.get(mission_id)?.summary;
     if (!mission && type === "mission.created") {
       missions.set(mission_id, {
@@ -93,7 +94,7 @@ function listMissions(events: readonly BulletinEvent[]) {
     if (!mission || (type === "briefing.versioned" && payload.reason === "question_answer")) continue;
     if (type === "mission.archived") mission.archived = true;
     if (type === "mission.unarchived") delete mission.archived;
-    const status = missionStatuses[type];
+    const status = budgetIncrease(event) === undefined ? missionStatuses[type] : "running";
     if (status) {
       mission.status = status;
       if (type === "mission.finished" && payload.status === "failed") mission.status = "failed";
@@ -202,7 +203,7 @@ function reportActivity(history: readonly BulletinEvent[]) {
 
 function finishedReport(events: readonly BulletinEvent[], created: BulletinEvent, finished: BulletinEvent) {
   const history = events.filter(({ id }) => id <= finished.id);
-  const { units, ledger } = missionProgress(history);
+  const { units, ledger, ledgerByUnit } = missionProgress(history);
   const unitsWith = (status: UnitStatus) => units.filter((unit) => unit.status === status).map(({ id }) => id);
   const shipped = unitsWith("merged");
   const held = unitsWith("held");
@@ -231,8 +232,27 @@ function finishedReport(events: readonly BulletinEvent[], created: BulletinEvent
   const started = history.find(({ type }) => type === "plan.approved") ?? created;
   const elapsed = Date.parse(finished.ts) - Date.parse(started.ts);
 
+  const estimates = history.findLast(({ type }) => type === "plan.approved")?.payload.unit_estimates_cents;
+  const byId = estimates && typeof estimates === "object" && !Array.isArray(estimates)
+    ? estimates as Record<string, unknown> : {};
+  const plan = PlanSchema.safeParse(history.findLast(({ type }) => type === "plan.proposed")?.payload.plan);
+  const unitIds = new Set([
+    ...(plan.success ? plan.data.units.map(({ id }) => id) : []),
+    ...Object.keys(byId),
+    ...units.map(({ id }) => id),
+  ]);
+  const costs = [...unitIds].map((id) => {
+    const value = Object.hasOwn(byId, id) ? byId[id] : undefined;
+    return {
+      id,
+      estimated_cents: typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null,
+      actual_cents: roundCents(ledgerByUnit.get(id)?.cost_cents ?? 0),
+    };
+  });
+
   return {
     mission_id: created.mission_id,
+    units: costs,
     shipped,
     held,
     failed: unitsWith("failed"),

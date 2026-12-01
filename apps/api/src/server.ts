@@ -104,11 +104,13 @@ export function buildServer(events: EventLog = new MemoryEventLog(), options: Se
   const pricing = options.pricing ?? (options.config && { prices: options.config.prices, tiers: options.config.models.tiers });
   registerBriefings(app, briefings, options.interviewerCall);
   registerMissionRoutes(app, events, options.missionEventFeed);
-  registerMissionDecisions(app, events, options.resolveHeldMission);
   registerMissionRules(app, events, options.readGit);
   const planUpdates = new Set<string>();
   registerMissionPlanning(app, events, briefings, planUpdates, options.modelCall, options.readBudgetDefaults);
-  registerMissionApproval(app, events, planUpdates, missionShutdown.signal, options.startMission, pricing, options.readBudgetDefaults);
+  const resolveBudgetIncrease = registerMissionApproval(
+    app, events, planUpdates, missionShutdown.signal, options.startMission, pricing, options.readBudgetDefaults,
+  );
+  registerMissionDecisions(app, events, options.resolveHeldMission, resolveBudgetIncrease);
   registerQuestionRoutes(app, events, options.questionWorkflow ?? new QuestionWorkflow(events, options.questionStore ?? new MemoryQuestionStore()), options.answererCall);
 
   return app;

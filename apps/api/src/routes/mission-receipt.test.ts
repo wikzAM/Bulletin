@@ -69,3 +69,34 @@ it("reports missing and unfinished receipts and treats interruption as unfinishe
     await app.close();
   }
 });
+
+
+it("reports approved estimates and accumulated actual charges for each task", async () => {
+  const log = new MemoryEventLog();
+  const mission_id = "project";
+  await log.emit({ mission_id, type: "mission.created" });
+  await log.emit({ mission_id, type: "plan.approved", payload: { unit_estimates_cents: { seed: 4, check: 2.5 } } });
+  await log.emit({ mission_id, unit_id: "seed", type: "unit.merged" });
+  await log.emit({ mission_id, unit_id: "seed", type: "ledger.charged", payload: { cost_cents: 1.25 } });
+  await log.emit({ mission_id, unit_id: "seed", type: "ledger.charged", payload: { cost_cents: 2 } });
+  await log.emit({ mission_id, unit_id: "legacy", type: "unit.held" });
+  await log.emit({ mission_id, type: "mission.finished" });
+  await log.emit({ mission_id, unit_id: "seed", type: "ledger.charged", payload: { cost_cents: 99 } });
+  const app = buildServer(log);
+  try {
+    const report = await app.inject("/missions/project/report");
+    expect(report.statusCode).toBe(200);
+    expect(report.json()).toMatchObject({ units: expect.arrayContaining([
+      { id: "seed", estimated_cents: 4, actual_cents: 3.25 },
+      { id: "check", estimated_cents: 2.5, actual_cents: 0 },
+      { id: "legacy", estimated_cents: null, actual_cents: 0 },
+    ]) });
+    const receipt = await app.inject("/missions/project/receipt.md");
+    expect(receipt.statusCode).toBe(200);
+    expect(receipt.payload).toContain("`seed`. Estimated 4 cents. Actual 3.25 cents.");
+    expect(receipt.payload).toContain("`check`. Estimated 2.5 cents. Actual 0 cents.");
+    expect(receipt.payload).toContain("`legacy`. Estimate unavailable. Actual 0 cents.");
+  } finally {
+    await app.close();
+  }
+});

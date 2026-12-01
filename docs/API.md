@@ -393,6 +393,13 @@ format. The engine checks the rule before promoting the current lesson and
 saves the result on `unit.sent_back`. Older events without that flag appear in
 the list. Only confirmed matches count toward the total.
 
+The report's `units` array includes each planned or observed task by
+`id`, with `estimated_cents` from its approved plan's fare before overhead
+and `actual_cents` from all recorded charges for that task through the
+report cutoff. Unpriced historical estimates are `null`. A task without
+any charges has an actual cost of 0.
+
+
 ## `GET /missions/:id/receipt.md`
 
 Downloads the finished mission's receipt as UTF-8 Markdown. The response
@@ -409,6 +416,8 @@ of the receipt.
 - `404 Not Found` with `{"error":"Mission not found"}` for an unknown mission.
 - `409 Conflict` with `{"error":"Mission has not finished"}` while the mission is
   running or interrupted.
+
+The receipt also lists each task's estimated and actual cost in cents.
 
 ## `GET /missions/:id/events.ndjson`
 
@@ -587,6 +596,18 @@ its saved plan is unavailable.
 An unavailable decision returns `404 Not Found` with
 `{"error":"Open decision not found"}`. A concurrent resolution of the same
 decision returns `409 Conflict` with `{"error":"Decision resolution in progress"}`.
+
+When execution pauses for its budget cap, the engine opens a
+`budget_increase` decision on the affected task. The decision gives the
+current `budget_cents` and a `suggested_budget_cents`. After the run has
+paused, approve the suggested cap with `{"choice":"approve"}` or supply a
+larger cap with `{"choice":"approve","budget_cents":500}`. The cap must be a
+whole number within the approval limit and greater than the old cap and
+already recorded spend. Approval returns the `decision.resolved` event
+with the new `budget_cents` and restarts work on the existing integration
+branch. Merged tasks stay merged and incur no additional charge. A rejected
+decision leaves the mission paused and its cap unchanged.
+
 
 ## `GET /missions/:id/rules`
 

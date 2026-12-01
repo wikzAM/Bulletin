@@ -214,6 +214,16 @@ export async function runMission(options: MissionOptions): Promise<MissionReport
   let spent = resume?.spentCents ?? 0;
   // Set by the preflight: no new attempts start, but the ones already running are left to finish.
   let preflightPaused = false;
+  let budgetDecisionOpened = false;
+  async function openBudgetDecision(unitId: string, cap: number, needed: number) {
+    if (budgetDecisionOpened) return;
+    budgetDecisionOpened = true;
+    await emit("decision.opened", unitId, {
+      kind: "budget_increase",
+      budget_cents: cap,
+      suggested_budget_cents: Math.max(Math.floor(cap) + 1, Math.ceil(needed), Math.floor(spent) + 1),
+    });
+  }
   const reservations = new Reservations();
   const stopped = () => options.signal?.aborted === true || budgetStop.signal.aborted || preflightPaused;
   const active = new Set<AttemptHandle>();
@@ -307,6 +317,7 @@ export async function runMission(options: MissionOptions): Promise<MissionReport
               budget_cents: options.budgetCents,
               shortfall_cents: cap.shortfallCents,
             });
+            await openBudgetDecision(unit.id, options.budgetCents, spent + reserved + estimate);
           }
           lastReason = "budget paused";
           break;
@@ -349,8 +360,9 @@ export async function runMission(options: MissionOptions): Promise<MissionReport
           spent += row.costCents;
           reservations.charge(attemptKey, row.costCents);
           if (options.budgetCents !== undefined && spent >= options.budgetCents && !budgetStop.signal.aborted) {
-            await emit("budget.paused", unit.id, { spent_cents: spent, budget_cents: options.budgetCents });
             budgetStop.abort();
+            await emit("budget.paused", unit.id, { spent_cents: spent, budget_cents: options.budgetCents });
+            await openBudgetDecision(unit.id, options.budgetCents, spent + estimate);
           }
         } else if (event.type === "done" && !event.ok) {
           stationError = event.error ?? "station failed";
@@ -414,7 +426,7 @@ export async function runMission(options: MissionOptions): Promise<MissionReport
       if (afterRed(runAttempt, maxAttempts) === "fail") break;
     }
 
-    if (lastReason === "budget paused") {
+    if (lastReason === "budget paused" || (budgetStop.signal.aborted && options.signal?.aborted !== true)) {
       // The budget, not the work, stopped this unit (before its first attempt or before a send-back retry):
       // it waits for the budget decision instead of counting as failed for good.
       statuses[unit.id] = "blocked";

@@ -30,6 +30,12 @@ it("projects the final report from a recorded run and ignores later activity", a
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({
       mission_id: "demo", shipped: ["seed"], held: ["review"], failed: ["send-back"], blocked: ["publish"],
+      units: [
+        { id: "seed", estimated_cents: null, actual_cents: 0.75 },
+        { id: "review", estimated_cents: null, actual_cents: 1.25 },
+        { id: "send-back", estimated_cents: null, actual_cents: 1 },
+        { id: "publish", estimated_cents: null, actual_cents: 0 },
+      ],
       repeat_returns: 0, sent_back: [{ unit_id: "send-back", reason: "merge conflict" }],
       attempts: 4, model_calls: 3, cost_cents: 3, cost_per_green_unit_cents: 1.5,
       touches: 1, touch_rate: 1, auto_answer_rate: null, elapsed_ms: 25_000,

@@ -2,12 +2,17 @@ import type { BulletinEvent, EventSink } from "@bulletin/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { HeldResolution, ResolveHeldResult } from "../orchestrator/resolve-held";
+import { MAX_DEFAULT_BUDGET_CENTS } from "../platform/settings";
 import type { EventLog } from "../store/event-log";
+import type { BudgetIncreaseResolver } from "./mission-approval";
 import { missionExecution, type MissionExecution } from "./mission-execution";
 import { identifier, validateIdParams } from "./request-validation";
 
 const decisionParams = z.object({ id: identifier, unit: identifier });
-const decisionBody = z.strictObject({ choice: z.enum(["approve", "reject"]) });
+const decisionBody = z.strictObject({
+  choice: z.enum(["approve", "reject"]),
+  budget_cents: z.number().int().positive().max(MAX_DEFAULT_BUDGET_CENTS).optional(),
+});
 
 export type HeldMissionResolver = (input: MissionExecution & {
   unitId: string;
@@ -51,7 +56,12 @@ function appliedHoldChoice(events: readonly BulletinEvent[], decision: BulletinE
   if (effect) return effect.type === "unit.merged" ? "approve" : "reject";
 }
 
-export function registerMissionDecisions(app: FastifyInstance, log: EventLog, resolveHeldMission?: HeldMissionResolver): void {
+export function registerMissionDecisions(
+  app: FastifyInstance,
+  log: EventLog,
+  resolveHeldMission?: HeldMissionResolver,
+  resolveBudgetIncrease?: BudgetIncreaseResolver,
+): void {
   const resolving = new Set<number>();
 
   app.get<{ Params: { id: string } }>("/missions/:id/decisions", { preValidation: validateIdParams }, async (request, reply) => {
@@ -66,7 +76,7 @@ export function registerMissionDecisions(app: FastifyInstance, log: EventLog, re
     if (!params.success || !body.success) return reply.code(400).send({ error: "Invalid request" });
 
     const { id, unit } = params.data;
-    const { choice } = body.data;
+    const { choice, budget_cents } = body.data;
     const events = log.events.filter((event) => event.mission_id === id);
     const created = events.find(({ type }) => type === "mission.created");
     if (!created) return reply.code(404).send({ error: "Mission not found" });
@@ -79,6 +89,13 @@ export function registerMissionDecisions(app: FastifyInstance, log: EventLog, re
     resolving.add(decision.id);
     try {
       const { kind } = decision.payload;
+      const budgetApproval = kind === "budget_increase" && choice === "approve";
+      if (budget_cents !== undefined && !budgetApproval) return reply.code(400).send({ error: "Invalid request" });
+      if (budgetApproval) {
+        if (!resolveBudgetIncrease) return reply.code(503).send({ error: "Mission runner not configured" });
+        const result = await resolveBudgetIncrease(decision, budget_cents, request.log);
+        return "event" in result ? result.event : reply.code(result.status).send({ error: result.error });
+      }
       if (resolveHeldMission && (kind === "closed_lane_merge" || kind === "gated_retry")) {
         const applied = appliedHoldChoice(events, decision);
         if (applied && applied !== choice) return reply.code(409).send({ error: "Held unit already resolved with a different choice" });

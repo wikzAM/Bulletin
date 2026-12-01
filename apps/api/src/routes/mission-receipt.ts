@@ -1,6 +1,7 @@
 import type { BulletinEvent } from "@bulletin/core";
 
 interface Receipt {
+  units: ReadonlyArray<{ id: string; estimated_cents: number | null; actual_cents: number }>;
   shipped: readonly string[];
   held: readonly string[];
   cost_cents: number;
@@ -32,6 +33,10 @@ export function renderMissionReceipt(receipt: Receipt, history: readonly Bulleti
 
   const shipped = receipt.shipped.map((id, index) => `- ${taskName(id, index)}`);
   const held = receipt.held.map((id, index) => `- ${taskName(id, index)} — ${reasons.get(id) ?? approvalPending}`);
+  const costs = receipt.units.map(({ id, estimated_cents, actual_cents }, index) => {
+    const estimate = estimated_cents === null ? "Estimate unavailable." : `Estimated ${estimated_cents} cents.`;
+    return `- ${taskName(id, index)}. ${estimate} Actual ${actual_cents} cents.`;
+  });
   return [
     "# Mission receipt", "",
     "## Shipped", ...(shipped.length ? shipped : ["- None"]), "",
@@ -40,6 +45,7 @@ export function renderMissionReceipt(receipt: Receipt, history: readonly Bulleti
     `- ${receipt.cost_cents} ${receipt.cost_cents === 1 ? "cent" : "cents"} spent`,
     `- ${receipt.touches} human ${receipt.touches === 1 ? "touch" : "touches"}`,
     `- ${receipt.repeat_returns} repeat ${receipt.repeat_returns === 1 ? "return" : "returns"}`,
+    "", "## Cost by task", ...(costs.length ? costs : ["- None"]),
     "",
   ].join("\n");
 }

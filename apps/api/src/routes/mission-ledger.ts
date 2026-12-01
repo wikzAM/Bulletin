@@ -1,4 +1,5 @@
 import type { BulletinEvent } from "@bulletin/core";
+import { budgetIncrease } from "../store/mission-state";
 
 export const DEFAULT_MISSION_BUDGET_CENTS = 500;
 export const DEFAULT_UNIT_ALLOWANCE_CENTS = 200;
@@ -7,8 +8,10 @@ export type ReadBudgetDefaults = () => Promise<{ budgetCents: number; unitAllowa
 
 export function missionLimits(created: BulletinEvent, events: readonly BulletinEvent[]) {
   const approved = events.findLast(({ type }) => type === "plan.approved");
+  const increase = events.findLast((event) => budgetIncrease(event) !== undefined);
   return {
-    budgetCents: readMissionBudget(approved?.payload.budget_cents) ?? readMissionBudget(created.payload.budget_cents),
+    budgetCents: (increase && budgetIncrease(increase)) ??
+      readMissionBudget(approved?.payload.budget_cents) ?? readMissionBudget(created.payload.budget_cents),
     unitAllowanceCents: readMissionBudget(approved?.payload.unit_allowance_cents),
   };
 }
