@@ -165,6 +165,11 @@ An unknown mission returns error `-32004`.
 Subscription IDs belong to one sidecar process. After reconnecting, subscribe
 again with the last event ID your client processed.
 
+Replay uses a cursor into the shared event history and sends one notification
+at a time. Long replays yield between batches so the sidecar can handle
+other requests, including `health`, while history is being delivered.
+
+
 ## `unsubscribe`
 
 Send `subscription_id`. The result is `{"unsubscribed":true}` for an active

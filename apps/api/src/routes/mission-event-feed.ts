@@ -1,3 +1,4 @@
+import { setImmediate as yieldToIo } from "node:timers/promises";
 import type { BulletinEvent } from "@bulletin/core";
 import type { EventLog } from "../store/event-log";
 import { endsMissionExecution, startsMissionExecution } from "../store/mission-state";
@@ -15,6 +16,20 @@ interface Subscription {
   next: number;
   end?: number;
   busy: boolean;
+}
+
+const replayBatchSize = 128;
+
+function firstEventAfter(events: readonly BulletinEvent[], after: number): number {
+  let low = 0;
+  let high = events.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    const event = events[middle];
+    if (event && event.id <= after) low = middle + 1;
+    else high = middle;
+  }
+  return low;
 }
 
 /** Each subscriber has its own cursor and backpressure, with one poll while listeners exist. */
@@ -39,9 +54,9 @@ export class MissionEventFeed {
 
   subscribe(missionId: string, after: number, sink: EventSink): () => void {
     const length = this.log.events.length;
-    const first = this.log.events.findIndex(({ id }) => id > after);
+    const first = firstEventAfter(this.log.events, after);
     const subscription: Subscription = {
-      missionId, after, sink, next: first < 0 ? length : first,
+      missionId, after, sink, next: first,
       end: this.isFinished(missionId) ? length : undefined, busy: false,
     };
     this.subscriptions.add(subscription);
@@ -86,10 +101,17 @@ export class MissionEventFeed {
     if (subscription.end === undefined && this.isFinished(subscription.missionId)) subscription.end = length;
     const end = subscription.end ?? length;
     try {
+      let remaining = replayBatchSize;
       while (subscription.next < end && this.subscriptions.has(subscription)) {
         const event = this.log.events[subscription.next++];
         if (event && event.mission_id === subscription.missionId && event.id > subscription.after) {
           await subscription.sink.event(event);
+        }
+        if (--remaining === 0 && subscription.next < end) {
+          // A series of immediately resolved writes only yields to microtasks.
+          // Give stdin, HTTP requests and other subscribers a turn.
+          await yieldToIo();
+          remaining = replayBatchSize;
         }
       }
       if (subscription.end !== undefined && this.subscriptions.has(subscription)) {

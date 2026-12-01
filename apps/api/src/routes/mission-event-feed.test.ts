@@ -113,3 +113,30 @@ it("detaches an interrupted SSE request without closing the other client", async
     await app.close();
   }
 }, 30_000);
+
+
+it("gives other I/O a turn during replay even when the subscriber writes synchronously", async () => {
+  const log = new MemoryEventLog();
+  const mission_id = "demo";
+  await log.emit({ mission_id, type: "mission.created" });
+  for (let index = 0; index < 19_998; index++) await log.emit({ mission_id, type: "dispatch.posted" });
+  await log.emit({ mission_id, type: "mission.finished" });
+  const feed = new MissionEventFeed(log);
+  let delivered = 0;
+  const ended = new Promise<void>((end, error) => {
+    feed.subscribe(mission_id, 0, {
+      event: () => { delivered++; },
+      end,
+      error,
+    });
+  });
+  try {
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    expect(delivered).toBeGreaterThan(0);
+    expect(delivered).toBeLessThan(20_000);
+    await ended;
+    expect(delivered).toBe(20_000);
+  } finally {
+    await feed.close();
+  }
+});
